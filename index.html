@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>ChatGPT Image Forge v3</title>
+<title>ChatGPT Image Forge v4</title>
+
 <style>
   :root {
     --bg: #080a12;
@@ -63,7 +64,9 @@
     --input: #101010;
   }
 
-  * { box-sizing: border-box; }
+  * {
+    box-sizing: border-box;
+  }
 
   body {
     margin: 0;
@@ -90,24 +93,40 @@
     align-items: stretch;
   }
 
-  .brand, .themeBox, .card, .warning {
+  .brand,
+  .themeBox,
+  .card {
     background: var(--panel);
     border: 1px solid var(--line);
     border-radius: 18px;
     box-shadow: var(--shadow);
   }
 
-  .brand { padding: 18px 20px; }
+  .brand {
+    padding: 18px 20px;
+  }
 
-  h1 { margin: 0 0 7px; font-size: 1.45rem; }
-  h2 { font-size: 1rem; margin: 0 0 8px; }
+  h1 {
+    margin: 0 0 7px;
+    font-size: 1.45rem;
+  }
 
-  .brand p, .note, .small, .status {
+  h2 {
+    font-size: 1rem;
+    margin: 0 0 8px;
+  }
+
+  .brand p,
+  .note,
+  .small,
+  .status {
     color: var(--muted);
     line-height: 1.45;
   }
 
-  .brand p { margin: 0; }
+  .brand p {
+    margin: 0;
+  }
 
   .themeBox {
     padding: 14px;
@@ -117,23 +136,27 @@
     gap: 7px;
   }
 
-  .warning {
-    padding: 13px 15px;
-    margin-bottom: 18px;
-    background: color-mix(in srgb, var(--panel) 85%, var(--accent) 15%);
-  }
-
-  .warning strong { color: var(--text); }
-
   .layout {
     display: grid;
     grid-template-columns: 1fr 1fr 0.95fr;
     gap: 18px;
   }
 
-  .col { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
-  .card { padding: 16px; }
-  .note { font-size: .9rem; margin: 0 0 14px; }
+  .col {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    min-width: 0;
+  }
+
+  .card {
+    padding: 16px;
+  }
+
+  .note {
+    font-size: .9rem;
+    margin: 0 0 14px;
+  }
 
   .grid2 {
     display: grid;
@@ -141,8 +164,16 @@
     gap: 12px;
   }
 
-  .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-  .full { grid-column: 1 / -1; }
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .full {
+    grid-column: 1 / -1;
+  }
 
   label {
     color: var(--muted);
@@ -151,7 +182,9 @@
     letter-spacing: .02em;
   }
 
-  select, input[type="text"], textarea {
+  select,
+  input[type="text"],
+  textarea {
     width: 100%;
     color: var(--text);
     background: var(--input);
@@ -168,14 +201,21 @@
     line-height: 1.45;
   }
 
-  select:focus, input:focus, textarea:focus {
+  select:focus,
+  input:focus,
+  textarea:focus {
     border-color: var(--accent);
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
   }
 
-  .pills { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
 
-  .pill, button {
+  .pill,
+  button {
     border: 1px solid var(--line);
     background: var(--pill);
     color: var(--text);
@@ -186,14 +226,20 @@
     transition: .15s ease;
   }
 
-  button { border-radius: 12px; background: var(--panel2); }
+  button {
+    border-radius: 12px;
+    background: var(--panel2);
+  }
 
-  .pill:hover, button:hover {
+  .pill:hover,
+  button:hover,
+  .swatchCard:hover {
     transform: translateY(-1px);
     border-color: var(--accent);
   }
 
-  .pill.active, button.active {
+  .pill.active,
+  button.active {
     background: var(--pillActive);
     border-color: var(--accent);
   }
@@ -205,7 +251,11 @@
     font-weight: 700;
   }
 
-  .divider { height: 1px; background: var(--line); margin: 14px 0; }
+  .divider {
+    height: 1px;
+    background: var(--line);
+    margin: 14px 0;
+  }
 
   .rangeRow {
     display: grid;
@@ -214,7 +264,10 @@
     align-items: center;
   }
 
-  input[type="range"] { width: 100%; accent-color: var(--accent); }
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent);
+  }
 
   .stat {
     text-align: center;
@@ -225,7 +278,11 @@
     font-size: .84rem;
   }
 
-  .checks { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .checks {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
 
   .check {
     display: flex;
@@ -238,7 +295,11 @@
     font-size: .9rem;
   }
 
-  .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
 
   #promptOutput {
     min-height: 560px;
@@ -259,15 +320,74 @@
     margin: 0 7px 7px 0;
   }
 
-  .status { font-size: .83rem; margin-top: 10px; }
+  .status {
+    font-size: .83rem;
+    margin-top: 10px;
+  }
+
+  .swatchGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+    gap: 10px;
+    margin-top: 10px;
+  }
+
+  .swatchCard {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px;
+    border: 1px solid var(--line);
+    background: var(--panel2);
+    border-radius: 14px;
+    cursor: pointer;
+    transition: .18s ease;
+    text-align: left;
+  }
+
+  .swatchCard.active {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent);
+  }
+
+  .swatchBars {
+    display: flex;
+    gap: 6px;
+  }
+
+  .swatchBars span {
+    display: block;
+    height: 18px;
+    flex: 1;
+    border-radius: 999px;
+  }
+
+  .swatchLabel {
+    font-size: .84rem;
+    color: var(--text);
+    font-weight: 650;
+  }
 
   @media (max-width: 1220px) {
-    .layout, .topbar { grid-template-columns: 1fr; }
+    .layout,
+    .topbar {
+      grid-template-columns: 1fr;
+    }
   }
 
   @media (max-width: 720px) {
-    .grid2, .checks { grid-template-columns: 1fr; }
-    .app { padding: 14px; }
+    .grid2,
+    .checks {
+      grid-template-columns: 1fr;
+    }
+
+    .app {
+      padding: 14px;
+    }
+
+    #promptOutput {
+      min-height: 420px;
+    }
   }
 </style>
 </head>
@@ -276,7 +396,7 @@
 <div class="app">
   <div class="topbar">
     <div class="brand">
-      <h1>ChatGPT Image Forge v3</h1>
+      <h1>ChatGPT Image Forge v4</h1>
       <p>Build prompts for cinematic scenes, surreal worlds, abstract art, posters, game visuals, objects, creatures, environments, and visual thunderbeasts.</p>
     </div>
 
@@ -291,10 +411,6 @@
     </div>
   </div>
 
-  <div class="warning" id="scriptWarning">
-    <strong>Preview note:</strong> If this line stays visible and the status says “JavaScript has not started,” the ChatGPT file preview is blocking scripts. Open the file in Safari, Chrome, VS Code Live Server, or GitHub Pages to use the interactive builder.
-  </div>
-
   <div class="layout">
     <div class="col">
       <section class="card">
@@ -305,10 +421,11 @@
           <div class="field">
             <label for="imageType">Main image type</label>
             <select id="imageType">
+              <option value="" selected>— Select —</option>
               <option>Cinematic Scene</option>
               <option>Surreal Portrait</option>
               <option>Abstract Artwork</option>
-              <option selected>Futuristic Poster</option>
+              <option>Futuristic Poster</option>
               <option>Album Cover Style</option>
               <option>Fashion Editorial</option>
               <option>Fantasy Environment</option>
@@ -332,9 +449,10 @@
           <div class="field">
             <label for="realityLevel">Reality level</label>
             <select id="realityLevel">
+              <option value="" selected>— Select —</option>
               <option>Photorealistic</option>
               <option>Hyperrealistic</option>
-              <option selected>Cinematic Realism</option>
+              <option>Cinematic Realism</option>
               <option>Slightly Surreal</option>
               <option>Strongly Surreal</option>
               <option>Dream Logic</option>
@@ -352,7 +470,8 @@
           <div class="field">
             <label for="subjectMode">Subject mode</label>
             <select id="subjectMode">
-              <option selected>Human Subject</option>
+              <option value="" selected>— Select —</option>
+              <option>Human Subject</option>
               <option>Animal</option>
               <option>Creature</option>
               <option>Object</option>
@@ -371,9 +490,10 @@
           <div class="field">
             <label for="aspectRatio">Aspect ratio</label>
             <select id="aspectRatio">
+              <option value="" selected>— Select —</option>
               <option>1:1 square</option>
               <option>4:5 vertical</option>
-              <option selected>9:16 vertical</option>
+              <option>9:16 vertical</option>
               <option>16:9 widescreen</option>
               <option>3:2 photo</option>
               <option>2:3 vertical photo</option>
@@ -385,15 +505,16 @@
 
           <div class="field full">
             <label for="subjectDesc">Subject description</label>
-            <input id="subjectDesc" type="text" value="a mysterious woman in black armor holding a glowing glass flower">
+            <input id="subjectDesc" type="text" placeholder="Describe the subject, object, creature, scene, or abstract form...">
           </div>
 
           <div class="field">
             <label for="setting">Setting / world</label>
             <select id="setting">
+              <option value="" selected>— Select —</option>
               <option>Empty Studio</option>
               <option>City Street</option>
-              <option selected>Neon Metropolis</option>
+              <option>Neon Metropolis</option>
               <option>Desert</option>
               <option>Forest</option>
               <option>Ocean / Coast</option>
@@ -420,6 +541,7 @@
           <div class="field">
             <label for="eraFlavor">Era flavor</label>
             <select id="eraFlavor">
+              <option value="" selected>— Select —</option>
               <option>None / Timeless</option>
               <option>Ancient</option>
               <option>Medieval</option>
@@ -430,7 +552,7 @@
               <option>1980s</option>
               <option>1990s</option>
               <option>Y2K</option>
-              <option selected>Near Future</option>
+              <option>Near Future</option>
               <option>Far Future</option>
               <option>Alternate History</option>
             </select>
@@ -438,21 +560,37 @@
 
           <div class="field full">
             <label for="backgroundDetails">Background details</label>
-            <textarea id="backgroundDetails">towering glass buildings, wet reflective streets, drifting mist, distant holographic light, layered urban depth</textarea>
+            <textarea id="backgroundDetails" placeholder="Describe the background, environment, weather, atmosphere, objects, structures, or visual depth..."></textarea>
           </div>
         </div>
       </section>
 
       <section class="card">
         <h2>2) Mood + Color</h2>
-        <p class="note">Tap pills to add or remove them.</p>
+        <p class="note">Tap pills to add or remove them. Choose a palette from the dropdown or the visual swatches.</p>
 
         <div class="field">
           <label>Mood</label>
           <div id="moodPills" class="pills">
-            <button type="button" class="pill active" data-group="moods" data-value="Eerie">Eerie</button>
-            <button type="button" class="pill active" data-group="moods" data-value="Elegant">Elegant</button>
-            <button type="button" class="pill active" data-group="moods" data-value="Dangerous">Dangerous</button>
+            <button type="button" class="pill" data-group="moods" data-value="Peaceful">Peaceful</button>
+            <button type="button" class="pill" data-group="moods" data-value="Eerie">Eerie</button>
+            <button type="button" class="pill" data-group="moods" data-value="Epic">Epic</button>
+            <button type="button" class="pill" data-group="moods" data-value="Lonely">Lonely</button>
+            <button type="button" class="pill" data-group="moods" data-value="Romantic">Romantic</button>
+            <button type="button" class="pill" data-group="moods" data-value="Menacing">Menacing</button>
+            <button type="button" class="pill" data-group="moods" data-value="Sacred">Sacred</button>
+            <button type="button" class="pill" data-group="moods" data-value="Playful">Playful</button>
+            <button type="button" class="pill" data-group="moods" data-value="Melancholic">Melancholic</button>
+            <button type="button" class="pill" data-group="moods" data-value="Luxurious">Luxurious</button>
+            <button type="button" class="pill" data-group="moods" data-value="Haunted">Haunted</button>
+            <button type="button" class="pill" data-group="moods" data-value="Futuristic">Futuristic</button>
+            <button type="button" class="pill" data-group="moods" data-value="Nostalgic">Nostalgic</button>
+            <button type="button" class="pill" data-group="moods" data-value="Alien">Alien</button>
+            <button type="button" class="pill" data-group="moods" data-value="Cozy">Cozy</button>
+            <button type="button" class="pill" data-group="moods" data-value="Psychedelic">Psychedelic</button>
+            <button type="button" class="pill" data-group="moods" data-value="Dangerous">Dangerous</button>
+            <button type="button" class="pill" data-group="moods" data-value="Elegant">Elegant</button>
+            <button type="button" class="pill" data-group="moods" data-value="Strange">Strange</button>
             <button type="button" class="pill" data-group="moods" data-value="Dreamlike">Dreamlike</button>
             <button type="button" class="pill" data-group="moods" data-value="Mythic">Mythic</button>
           </div>
@@ -461,11 +599,11 @@
         <div class="divider"></div>
 
         <div class="grid2">
-          <div class="field">
+          <div class="field full">
             <label for="palette">Color palette</label>
             <select id="palette">
-              <option>Black and White</option>
-              <option>Warm Golden</option>
+              <option value="" selected>— Select —</option>
+              <option>Electric Purple + Cyan</option>
               <option>Neon Orange + Teal</option>
               <option>Deep Blue + Silver</option>
               <option>Crimson + Black</option>
@@ -474,7 +612,6 @@
               <option>Acid Green + Magenta</option>
               <option>Desert Tan + Sky Blue</option>
               <option>Burgundy + Cream</option>
-              <option selected>Electric Purple + Cyan</option>
               <option>Rust + Bone White</option>
               <option>Ice Blue + Pale Gray</option>
               <option>Amber + Smoke</option>
@@ -485,15 +622,142 @@
               <option>Natural Earth Tones</option>
               <option>High-Saturation Fantasy</option>
               <option>Washed-Out Film</option>
+              <option>Black and White</option>
               <option>User Custom</option>
             </select>
+
+            <div class="swatchGrid" id="paletteSwatches">
+              <button type="button" class="swatchCard" data-palette="Electric Purple + Cyan">
+                <div class="swatchBars">
+                  <span style="background:#8b5cf6"></span>
+                  <span style="background:#22d3ee"></span>
+                </div>
+                <div class="swatchLabel">Electric Purple + Cyan</div>
+              </button>
+
+              <button type="button" class="swatchCard" data-palette="Neon Orange + Teal">
+                <div class="swatchBars">
+                  <span style="background:#ff7a18"></span>
+                  <span style="background:#14b8a6"></span>
+                </div>
+                <div class="swatchLabel">Neon Orange + Teal</div>
+              </button>
+
+              <button type="button" class="swatchCard" data-palette="Deep Blue + Silver">
+                <div class="swatchBars">
+                  <span style="background:#1d4ed8"></span>
+                  <span style="background:#cbd5e1"></span>
+                </div>
+                <div class="swatchLabel">Deep Blue + Silver</div>
+              </button>
+
+              <button type="button" class="swatchCard" data-palette="Crimson + Black">
+                <div class="swatchBars">
+                  <span style="background:#b91c1c"></span>
+                  <span style="background:#111111"></span>
+                </div>
+                <div class="swatchLabel">Crimson + Black</div>
+              </button>
+
+              <button type="button" class="swatchCard" data-palette="Emerald + Gold">
+                <div class="swatchBars">
+                  <span style="background:#10b981"></span>
+                  <span style="background:#d4af37"></span>
+                </div>
+                <div class="swatchLabel">Emerald + Gold</div>
+              </button>
+
+              <button type="button" class="swatchCard" data-palette="Pastel Dream">
+                <div class="swatchBars">
+                  <span style="background:#f9a8d4"></span>
+                  <span style="background:#c4b5fd"></span>
+                  <span style="background:#93c5fd"></span>
+                </div>
+                <div class="swatchLabel">Pastel Dream</div>
+              </button>
+
+              <button type="button" class="swatchCard" data-palette="Acid Green + Magenta">
+                <div class="swatchBars">
+                  <span style="background:#84cc16"></span>
+                  <span style="background:#d946ef"></span>
+                </div>
+                <div class="swatchLabel">Acid Green + Magenta</div>
+              </button>
+
+              <button type="button" class="swatchCard" data-palette="Desert Tan + Sky Blue">
+                <div class="swatchBars">
+                  <span style="background:#d6a15d"></span>
+                  <span style="background:#7dd3fc"></span>
+                </div>
+                <div class="swatchLabel">Desert Tan + Sky Blue</div>
+              </button>
+
+              <button type="button" class="swatchCard" data-palette="Burgundy + Cream">
+                <div class="swatchBars">
+                  <span style="background:#7f1d1d"></span>
+                  <span style="background:#fff7ed"></span>
+                </div>
+                <div class="swatchLabel">Burgundy + Cream</div>
+              </button>
+
+              <button type="button" class="swatchCard" data-palette="Rust + Bone White">
+                <div class="swatchBars">
+                  <span style="background:#a34820"></span>
+                  <span style="background:#f5f0e6"></span>
+                </div>
+                <div class="swatchLabel">Rust + Bone White</div>
+              </button>
+
+              <button type="button" class="swatchCard" data-palette="Ice Blue + Pale Gray">
+                <div class="swatchBars">
+                  <span style="background:#bae6fd"></span>
+                  <span style="background:#d1d5db"></span>
+                </div>
+                <div class="swatchLabel">Ice Blue + Pale Gray</div>
+              </button>
+
+              <button type="button" class="swatchCard" data-palette="Amber + Smoke">
+                <div class="swatchBars">
+                  <span style="background:#f59e0b"></span>
+                  <span style="background:#475569"></span>
+                </div>
+                <div class="swatchLabel">Amber + Smoke</div>
+              </button>
+
+              <button type="button" class="swatchCard" data-palette="Candy Colors">
+                <div class="swatchBars">
+                  <span style="background:#fb7185"></span>
+                  <span style="background:#facc15"></span>
+                  <span style="background:#38bdf8"></span>
+                </div>
+                <div class="swatchLabel">Candy Colors</div>
+              </button>
+
+              <button type="button" class="swatchCard" data-palette="Muted Vintage">
+                <div class="swatchBars">
+                  <span style="background:#8a7a5c"></span>
+                  <span style="background:#b08a67"></span>
+                  <span style="background:#6b7280"></span>
+                </div>
+                <div class="swatchLabel">Muted Vintage</div>
+              </button>
+
+              <button type="button" class="swatchCard" data-palette="Black and White">
+                <div class="swatchBars">
+                  <span style="background:#000000"></span>
+                  <span style="background:#ffffff; border:1px solid #ccc;"></span>
+                </div>
+                <div class="swatchLabel">Black and White</div>
+              </button>
+            </div>
           </div>
 
           <div class="field">
             <label for="imagePurpose">Image purpose</label>
             <select id="imagePurpose">
+              <option value="" selected>— Select —</option>
               <option>Instagram Post</option>
-              <option selected>Poster</option>
+              <option>Poster</option>
               <option>Album Cover</option>
               <option>Concept Art</option>
               <option>Character Reveal</option>
@@ -508,22 +772,9 @@
             </select>
           </div>
 
-          <div class="field full">
+          <div class="field">
             <label for="customColors">Custom colors</label>
             <input id="customColors" type="text" placeholder="Example: bruised violet, dirty gold, pale hospital green">
-          </div>
-        </div>
-
-        <div class="divider"></div>
-
-        <div class="field">
-          <label>Color combo pills</label>
-          <div id="comboPills" class="pills">
-            <button type="button" class="pill" data-group="combos" data-value="Orange / Teal">Orange / Teal</button>
-            <button type="button" class="pill" data-group="combos" data-value="Blue / Silver">Blue / Silver</button>
-            <button type="button" class="pill" data-group="combos" data-value="Red / Black">Red / Black</button>
-            <button type="button" class="pill" data-group="combos" data-value="Violet / Amber">Violet / Amber</button>
-            <button type="button" class="pill" data-group="combos" data-value="Black / Neon Blue">Black / Neon Blue</button>
           </div>
         </div>
       </section>
@@ -536,6 +787,7 @@
           <div class="field">
             <label for="lighting">Lighting</label>
             <select id="lighting">
+              <option value="" selected>— Select —</option>
               <option>Soft Natural Light</option>
               <option>Golden Hour</option>
               <option>Blue Hour</option>
@@ -544,7 +796,7 @@
               <option>Candlelit</option>
               <option>Moonlit</option>
               <option>Volumetric Light</option>
-              <option selected>Dramatic Rim Light</option>
+              <option>Dramatic Rim Light</option>
               <option>High Contrast</option>
               <option>Low-Key Shadows</option>
               <option>Studio Softbox</option>
@@ -562,6 +814,7 @@
           <div class="field">
             <label for="composition">Composition</label>
             <select id="composition">
+              <option value="" selected>— Select —</option>
               <option>Centered Subject</option>
               <option>Rule of Thirds</option>
               <option>Symmetrical</option>
@@ -574,7 +827,7 @@
               <option>Over-the-Shoulder</option>
               <option>Bird’s-Eye View</option>
               <option>Worm’s-Eye View</option>
-              <option selected>Poster Composition</option>
+              <option>Poster Composition</option>
               <option>Editorial Framing</option>
               <option>Minimal Negative Space</option>
               <option>Vast Negative Space</option>
@@ -588,6 +841,7 @@
           <div class="field">
             <label for="styleMedium">Style / medium</label>
             <select id="styleMedium">
+              <option value="" selected>— Select —</option>
               <option>High-End Photography</option>
               <option>35mm Film</option>
               <option>70mm Cinema</option>
@@ -610,7 +864,7 @@
               <option>Paper Collage</option>
               <option>Album Cover</option>
               <option>Fashion Campaign</option>
-              <option selected>Movie Poster</option>
+              <option>Movie Poster</option>
               <option>Game Cover Art</option>
             </select>
           </div>
@@ -618,10 +872,11 @@
           <div class="field">
             <label for="detailLevel">Detail level</label>
             <select id="detailLevel">
+              <option value="" selected>— Select —</option>
               <option>Minimal</option>
               <option>Clean</option>
               <option>Balanced</option>
-              <option selected>Richly Detailed</option>
+              <option>Richly Detailed</option>
               <option>Ultra Detailed</option>
               <option>Maximalist</option>
             </select>
@@ -633,12 +888,28 @@
         <div class="field">
           <label>Texture / finish</label>
           <div id="texturePills" class="pills">
-            <button type="button" class="pill active" data-group="textures" data-value="Glossy">Glossy</button>
-            <button type="button" class="pill active" data-group="textures" data-value="Chrome">Chrome</button>
-            <button type="button" class="pill active" data-group="textures" data-value="Glitch Fragments">Glitch Fragments</button>
-            <button type="button" class="pill" data-group="textures" data-value="Wet">Wet</button>
-            <button type="button" class="pill" data-group="textures" data-value="Holographic">Holographic</button>
+            <button type="button" class="pill" data-group="textures" data-value="Glossy">Glossy</button>
+            <button type="button" class="pill" data-group="textures" data-value="Matte">Matte</button>
             <button type="button" class="pill" data-group="textures" data-value="Grainy Film">Grainy Film</button>
+            <button type="button" class="pill" data-group="textures" data-value="Clean Digital">Clean Digital</button>
+            <button type="button" class="pill" data-group="textures" data-value="Dusty">Dusty</button>
+            <button type="button" class="pill" data-group="textures" data-value="Wet">Wet</button>
+            <button type="button" class="pill" data-group="textures" data-value="Metallic">Metallic</button>
+            <button type="button" class="pill" data-group="textures" data-value="Glassy">Glassy</button>
+            <button type="button" class="pill" data-group="textures" data-value="Smoky">Smoky</button>
+            <button type="button" class="pill" data-group="textures" data-value="Holographic">Holographic</button>
+            <button type="button" class="pill" data-group="textures" data-value="Cracked">Cracked</button>
+            <button type="button" class="pill" data-group="textures" data-value="Soft Focus">Soft Focus</button>
+            <button type="button" class="pill" data-group="textures" data-value="Razor Sharp">Razor Sharp</button>
+            <button type="button" class="pill" data-group="textures" data-value="Distressed">Distressed</button>
+            <button type="button" class="pill" data-group="textures" data-value="Dream Blur">Dream Blur</button>
+            <button type="button" class="pill" data-group="textures" data-value="Glitch Fragments">Glitch Fragments</button>
+            <button type="button" class="pill" data-group="textures" data-value="Scanlines">Scanlines</button>
+            <button type="button" class="pill" data-group="textures" data-value="Painterly Brushwork">Painterly Brushwork</button>
+            <button type="button" class="pill" data-group="textures" data-value="Velvet">Velvet</button>
+            <button type="button" class="pill" data-group="textures" data-value="Stone">Stone</button>
+            <button type="button" class="pill" data-group="textures" data-value="Plastic">Plastic</button>
+            <button type="button" class="pill" data-group="textures" data-value="Chrome">Chrome</button>
           </div>
         </div>
 
@@ -647,11 +918,21 @@
         <div class="field">
           <label>Visual energy</label>
           <div id="energyPills" class="pills">
-            <button type="button" class="pill active" data-group="energies" data-value="Cinematic">Cinematic</button>
-            <button type="button" class="pill active" data-group="energies" data-value="Editorial">Editorial</button>
+            <button type="button" class="pill" data-group="energies" data-value="Clean">Clean</button>
+            <button type="button" class="pill" data-group="energies" data-value="Cinematic">Cinematic</button>
             <button type="button" class="pill" data-group="energies" data-value="Dreamy">Dreamy</button>
-            <button type="button" class="pill" data-group="energies" data-value="Mythic">Mythic</button>
+            <button type="button" class="pill" data-group="energies" data-value="Brutal">Brutal</button>
+            <button type="button" class="pill" data-group="energies" data-value="Elegant">Elegant</button>
             <button type="button" class="pill" data-group="energies" data-value="Chaotic">Chaotic</button>
+            <button type="button" class="pill" data-group="energies" data-value="Sacred">Sacred</button>
+            <button type="button" class="pill" data-group="energies" data-value="Commercial">Commercial</button>
+            <button type="button" class="pill" data-group="energies" data-value="Underground">Underground</button>
+            <button type="button" class="pill" data-group="energies" data-value="Luxurious">Luxurious</button>
+            <button type="button" class="pill" data-group="energies" data-value="Haunted">Haunted</button>
+            <button type="button" class="pill" data-group="energies" data-value="Toyetic">Toyetic</button>
+            <button type="button" class="pill" data-group="energies" data-value="Mythic">Mythic</button>
+            <button type="button" class="pill" data-group="energies" data-value="Alien">Alien</button>
+            <button type="button" class="pill" data-group="energies" data-value="Editorial">Editorial</button>
           </div>
         </div>
       </section>
@@ -665,12 +946,26 @@
         <div class="field">
           <label>Visual motifs</label>
           <div id="motifPills" class="pills">
-            <button type="button" class="pill active" data-group="motifs" data-value="Glass">Glass</button>
-            <button type="button" class="pill active" data-group="motifs" data-value="Fog">Fog</button>
-            <button type="button" class="pill active" data-group="motifs" data-value="Neon Geometry">Neon Geometry</button>
             <button type="button" class="pill" data-group="motifs" data-value="Mirrors">Mirrors</button>
+            <button type="button" class="pill" data-group="motifs" data-value="Smoke">Smoke</button>
+            <button type="button" class="pill" data-group="motifs" data-value="Glass">Glass</button>
+            <button type="button" class="pill" data-group="motifs" data-value="Fire">Fire</button>
+            <button type="button" class="pill" data-group="motifs" data-value="Water">Water</button>
+            <button type="button" class="pill" data-group="motifs" data-value="Chrome">Chrome</button>
             <button type="button" class="pill" data-group="motifs" data-value="Flowers">Flowers</button>
+            <button type="button" class="pill" data-group="motifs" data-value="Wires">Wires</button>
+            <button type="button" class="pill" data-group="motifs" data-value="Ancient Symbols">Ancient Symbols</button>
+            <button type="button" class="pill" data-group="motifs" data-value="Floating Fabric">Floating Fabric</button>
+            <button type="button" class="pill" data-group="motifs" data-value="Neon Geometry">Neon Geometry</button>
+            <button type="button" class="pill" data-group="motifs" data-value="Broken Statues">Broken Statues</button>
+            <button type="button" class="pill" data-group="motifs" data-value="Fog">Fog</button>
+            <button type="button" class="pill" data-group="motifs" data-value="Rain">Rain</button>
+            <button type="button" class="pill" data-group="motifs" data-value="Feathers">Feathers</button>
             <button type="button" class="pill" data-group="motifs" data-value="Crystals">Crystals</button>
+            <button type="button" class="pill" data-group="motifs" data-value="Masks">Masks</button>
+            <button type="button" class="pill" data-group="motifs" data-value="Shadows">Shadows</button>
+            <button type="button" class="pill" data-group="motifs" data-value="Eyes">Eyes</button>
+            <button type="button" class="pill" data-group="motifs" data-value="Doorways">Doorways</button>
           </div>
         </div>
 
@@ -678,12 +973,12 @@
 
         <div class="field">
           <label for="storyDirection">Extra creative direction</label>
-          <textarea id="storyDirection">Make her feel like the final guardian of a city that forgot its own name. The glass flower should look sacred and dangerous.</textarea>
+          <textarea id="storyDirection" placeholder="Add story context, symbolism, emotional tone, impossible materials, hidden details, or anything wild..."></textarea>
         </div>
 
         <div class="field" style="margin-top:12px;">
           <label for="avoidCustom">Custom avoid / negative notes</label>
-          <textarea id="avoidCustom" placeholder="Example: avoid goofy expressions, avoid cartoon look, avoid clutter"></textarea>
+          <textarea id="avoidCustom" placeholder="Example: avoid goofy expressions, avoid cartoon look, avoid clutter, avoid random background people..."></textarea>
         </div>
       </section>
 
@@ -694,16 +989,16 @@
         <div class="field">
           <label for="weirdness">Weirdness level</label>
           <div class="rangeRow">
-            <input id="weirdness" type="range" min="0" max="5" step="1" value="3">
-            <div id="weirdnessLabel" class="stat">3 · Surreal</div>
+            <input id="weirdness" type="range" min="0" max="5" step="1" value="0">
+            <div id="weirdnessLabel" class="stat">0 · Normal</div>
           </div>
         </div>
 
         <div class="field" style="margin-top:14px;">
           <label for="intensity">Creative intensity</label>
           <div class="rangeRow">
-            <input id="intensity" type="range" min="1" max="5" step="1" value="3">
-            <div id="intensityLabel" class="stat">3 · Balanced</div>
+            <input id="intensity" type="range" min="1" max="5" step="1" value="1">
+            <div id="intensityLabel" class="stat">1 · Restrained</div>
           </div>
         </div>
 
@@ -713,7 +1008,7 @@
           <label>Prompt mode</label>
           <div id="modePills" class="pills">
             <button type="button" class="pill" data-single="mode" data-value="Lean">Lean</button>
-            <button type="button" class="pill active" data-single="mode" data-value="Balanced">Balanced</button>
+            <button type="button" class="pill" data-single="mode" data-value="Balanced">Balanced</button>
             <button type="button" class="pill" data-single="mode" data-value="Detailed">Detailed</button>
           </div>
         </div>
@@ -724,15 +1019,15 @@
         <p class="note">Keep the forge from adding accidental nonsense.</p>
 
         <div class="checks">
-          <label class="check"><input type="checkbox" class="ruleCheck" value="No text" checked> No text</label>
-          <label class="check"><input type="checkbox" class="ruleCheck" value="No logos" checked> No logos</label>
-          <label class="check"><input type="checkbox" class="ruleCheck" value="No watermark" checked> No watermark</label>
-          <label class="check"><input type="checkbox" class="ruleCheck" value="No extra limbs" checked> No extra limbs</label>
-          <label class="check"><input type="checkbox" class="ruleCheck" value="No distorted faces" checked> No distorted faces</label>
-          <label class="check"><input type="checkbox" class="ruleCheck" value="No messy hands" checked> No messy hands</label>
+          <label class="check"><input type="checkbox" class="ruleCheck" value="No text"> No text</label>
+          <label class="check"><input type="checkbox" class="ruleCheck" value="No logos"> No logos</label>
+          <label class="check"><input type="checkbox" class="ruleCheck" value="No watermark"> No watermark</label>
+          <label class="check"><input type="checkbox" class="ruleCheck" value="No extra limbs"> No extra limbs</label>
+          <label class="check"><input type="checkbox" class="ruleCheck" value="No distorted faces"> No distorted faces</label>
+          <label class="check"><input type="checkbox" class="ruleCheck" value="No messy hands"> No messy hands</label>
           <label class="check"><input type="checkbox" class="ruleCheck" value="No cartoon look"> No cartoon look</label>
           <label class="check"><input type="checkbox" class="ruleCheck" value="No people"> No people</label>
-          <label class="check"><input type="checkbox" class="ruleCheck" value="No visible signage" checked> No visible signage</label>
+          <label class="check"><input type="checkbox" class="ruleCheck" value="No visible signage"> No visible signage</label>
           <label class="check"><input type="checkbox" class="ruleCheck" value="Keep the main subject fully in frame"> Keep subject fully in frame</label>
           <label class="check"><input type="checkbox" class="ruleCheck" value="Avoid clutter"> Avoid clutter</label>
           <label class="check"><input type="checkbox" class="ruleCheck" value="Avoid AI plastic skin"> Avoid AI plastic skin</label>
@@ -758,7 +1053,7 @@
     <div class="col">
       <section class="card">
         <h2>Generated Prompt</h2>
-        <p class="note">A starter prompt appears even if JavaScript is blocked. The interactive version updates live when scripts are allowed.</p>
+        <p class="note">Your prompt will appear here once you start building.</p>
 
         <div class="actions" style="margin-bottom:12px;">
           <button class="primary" id="copyPromptBtn" type="button">Copy Prompt</button>
@@ -766,33 +1061,20 @@
           <button id="resetBtn" type="button">Reset</button>
         </div>
 
-        <textarea id="promptOutput" spellcheck="false">Create a cinematic realism futuristic poster featuring a mysterious woman in black armor holding a glowing glass flower.
+        <textarea id="promptOutput" spellcheck="false" placeholder="Your prompt will appear here as you make selections..."></textarea>
 
-The image is set in a neon metropolis with a near future flavor. Background details: towering glass buildings, wet reflective streets, drifting mist, distant holographic light, layered urban depth.
-
-Mood: eerie, elegant, and dangerous. Visual energy: cinematic and editorial. Color palette: electric purple and cyan.
-
-Lighting should be dramatic rim light. Composition should use poster composition. Style should feel like movie poster. Detail level should be richly detailed. Surface and finish qualities: glossy, chrome, and glitch fragments. Incorporate motifs such as glass, fog, and neon geometry.
-
-Weirdness level: 3/5. Introduce surreal elements in a visually coherent way. Creative intensity: 3/5. Balance clarity with imagination.
-
-The image should work well as a poster. Compose it for a 9:16 vertical image.
-
-Additional creative direction: Make her feel like the final guardian of a city that forgot its own name. The glass flower should look sacred and dangerous.
-
-Rules and avoidances: No text; No logos; No watermark; No extra limbs; No distorted faces; No messy hands; No visible signage.
-
-Highly intentional, visually coherent, polished, aesthetically strong, and visually readable with a clear focal point.</textarea>
-
-        <div id="statusLine" class="status">Status: JavaScript has not started. If this does not change, open the file in Safari, Chrome, VS Code Live Server, or GitHub Pages.</div>
+        <div id="statusLine" class="status">Status: Waiting for your selections.</div>
 
         <div class="divider"></div>
 
         <div class="small"><strong>Live summary:</strong></div>
         <div id="summaryTokens" style="margin-top:10px;">
-          <span class="token"><strong>Type:</strong> Futuristic Poster</span>
-          <span class="token"><strong>Reality:</strong> Cinematic Realism</span>
-          <span class="token"><strong>Aspect:</strong> 9:16 vertical</span>
+          <span class="token"><strong>Type:</strong> —</span>
+          <span class="token"><strong>Reality:</strong> —</span>
+          <span class="token"><strong>Subject:</strong> —</span>
+          <span class="token"><strong>Setting:</strong> —</span>
+          <span class="token"><strong>Palette:</strong> —</span>
+          <span class="token"><strong>Aspect:</strong> —</span>
         </div>
       </section>
     </div>
@@ -802,20 +1084,26 @@ Highly intentional, visually coherent, polished, aesthetically strong, and visua
 <script>
 (function () {
   var state = {
-    moods: ["Eerie", "Elegant", "Dangerous"],
-    textures: ["Glossy", "Chrome", "Glitch Fragments"],
-    motifs: ["Glass", "Fog", "Neon Geometry"],
-    energies: ["Cinematic", "Editorial"],
+    moods: [],
+    textures: [],
+    motifs: [],
+    energies: [],
     combos: [],
-    mode: "Balanced",
+    mode: "",
     boosts: []
   };
 
-  function el(id) { return document.getElementById(id); }
+  function el(id) {
+    return document.getElementById(id);
+  }
 
   function getValue(id) {
     var node = el(id);
     return node ? String(node.value || "").trim() : "";
+  }
+
+  function lower(text) {
+    return String(text || "").toLowerCase();
   }
 
   function hasValue(arr, value) {
@@ -853,7 +1141,7 @@ Highly intentional, visually coherent, polished, aesthetically strong, and visua
       "4": "4 · Dream Logic",
       "5": "5 · Fever Dream"
     };
-    return map[String(value)] || "3 · Surreal";
+    return map[String(value)] || "0 · Normal";
   }
 
   function intensityLabel(value) {
@@ -864,11 +1152,63 @@ Highly intentional, visually coherent, polished, aesthetically strong, and visua
       "4": "4 · Bold",
       "5": "5 · Unhinged"
     };
-    return map[String(value)] || "3 · Balanced";
+    return map[String(value)] || "1 · Restrained";
   }
 
-  function lower(text) {
-    return String(text || "").toLowerCase();
+  function updatePaletteSwatches() {
+    var paletteValue = getValue("palette");
+    var swatches = document.querySelectorAll(".swatchCard");
+
+    for (var i = 0; i < swatches.length; i++) {
+      var matches = swatches[i].getAttribute("data-palette") === paletteValue;
+      swatches[i].classList.toggle("active", matches);
+    }
+  }
+
+  function hasAnySelections() {
+    var fields = [
+      "imageType",
+      "realityLevel",
+      "subjectMode",
+      "aspectRatio",
+      "subjectDesc",
+      "setting",
+      "eraFlavor",
+      "backgroundDetails",
+      "palette",
+      "imagePurpose",
+      "customColors",
+      "lighting",
+      "composition",
+      "styleMedium",
+      "detailLevel",
+      "storyDirection",
+      "avoidCustom"
+    ];
+
+    for (var i = 0; i < fields.length; i++) {
+      if (getValue(fields[i])) return true;
+    }
+
+    if (state.moods.length) return true;
+    if (state.textures.length) return true;
+    if (state.motifs.length) return true;
+    if (state.energies.length) return true;
+    if (state.combos.length) return true;
+    if (state.mode) return true;
+    if (state.boosts.length) return true;
+
+    var checks = document.querySelectorAll(".ruleCheck");
+    for (var j = 0; j < checks.length; j++) {
+      if (checks[j].checked) return true;
+    }
+
+    var weirdness = getValue("weirdness");
+    var intensity = getValue("intensity");
+    if (weirdness && weirdness !== "0") return true;
+    if (intensity && intensity !== "1") return true;
+
+    return false;
   }
 
   function buildPrompt() {
@@ -892,19 +1232,40 @@ Highly intentional, visually coherent, polished, aesthetically strong, and visua
     var weirdness = getValue("weirdness");
     var intensity = getValue("intensity");
 
-    var subjectLine;
+    var parts = [];
+
+    var starter = "Create";
+    if (realityLevel) starter += " a " + lower(realityLevel);
+    if (imageType) starter += " " + lower(imageType);
+    else starter += " image";
+
     if (subjectMode === "No Clear Subject") {
-      subjectLine = "Create a " + lower(realityLevel) + " " + lower(imageType) + " with no clear single subject.";
+      starter += " with no clear single subject";
     } else if (subjectDesc) {
-      subjectLine = "Create a " + lower(realityLevel) + " " + lower(imageType) + " featuring " + subjectDesc + ".";
-    } else {
-      subjectLine = "Create a " + lower(realityLevel) + " " + lower(imageType) + " featuring a compelling " + lower(subjectMode) + ".";
+      starter += " featuring " + subjectDesc;
+    } else if (subjectMode) {
+      starter += " featuring a compelling " + lower(subjectMode);
     }
 
-    var worldLine = "The image is set in " + lower(setting);
-    if (eraFlavor && eraFlavor !== "None / Timeless") worldLine += " with a " + lower(eraFlavor) + " flavor";
-    worldLine += ".";
-    if (backgroundDetails) worldLine += " Background details: " + backgroundDetails + ".";
+    starter += ".";
+    parts.push(starter);
+
+    var worldLine = "";
+    if (setting) {
+      worldLine = "The image is set in " + lower(setting);
+      if (eraFlavor && eraFlavor !== "None / Timeless") {
+        worldLine += " with a " + lower(eraFlavor) + " flavor";
+      }
+      worldLine += ".";
+      if (backgroundDetails) {
+        worldLine += " Background details: " + backgroundDetails + ".";
+      }
+    } else if (backgroundDetails) {
+      worldLine = "Background details: " + backgroundDetails + ".";
+    } else if (eraFlavor && eraFlavor !== "None / Timeless") {
+      worldLine = "The image should have a " + lower(eraFlavor) + " flavor.";
+    }
+    if (worldLine) parts.push(worldLine);
 
     var moodBits = [];
     if (state.moods.length) moodBits.push("Mood: " + lower(naturalJoin(state.moods)));
@@ -912,17 +1273,16 @@ Highly intentional, visually coherent, polished, aesthetically strong, and visua
     if (palette) moodBits.push("color palette: " + lower(palette));
     if (customColors) moodBits.push("custom color notes: " + customColors);
     if (state.combos.length) moodBits.push("accent color combinations: " + naturalJoin(state.combos));
-    var moodLine = moodBits.join(". ") + ".";
+    if (moodBits.length) parts.push(moodBits.join(". ") + ".");
 
-    var styleBits = [
-      "Lighting should be " + lower(lighting),
-      "composition should use " + lower(composition),
-      "style should feel like " + lower(styleMedium),
-      "detail level should be " + lower(detailLevel)
-    ];
+    var styleBits = [];
+    if (lighting) styleBits.push("Lighting should be " + lower(lighting));
+    if (composition) styleBits.push("composition should use " + lower(composition));
+    if (styleMedium) styleBits.push("style should feel like " + lower(styleMedium));
+    if (detailLevel) styleBits.push("detail level should be " + lower(detailLevel));
     if (state.textures.length) styleBits.push("surface and finish qualities: " + lower(naturalJoin(state.textures)));
     if (state.motifs.length) styleBits.push("incorporate motifs such as " + lower(naturalJoin(state.motifs)));
-    var styleLine = styleBits.join(". ") + ".";
+    if (styleBits.length) parts.push(styleBits.join(". ") + ".");
 
     var weirdMap = {
       "0": "Keep the image grounded and realistic.",
@@ -941,17 +1301,46 @@ Highly intentional, visually coherent, polished, aesthetically strong, and visua
       "5": "Push the imagination aggressively and make the image feel explosively inventive."
     };
 
-    var controlLine = "Weirdness level: " + weirdness + "/5. " + weirdMap[String(weirdness)] + " Creative intensity: " + intensity + "/5. " + intensityMap[String(intensity)];
-    var purposeLine = "The image should work well as a " + lower(imagePurpose) + ". Compose it for a " + aspectRatio + " image.";
-    var extraLine = storyDirection ? "Additional creative direction: " + storyDirection + "." : "";
+    if ((weirdness && weirdness !== "0") || (intensity && intensity !== "1")) {
+      var controlLine = "";
+      if (weirdness && weirdness !== "0") {
+        controlLine += "Weirdness level: " + weirdness + "/5. " + weirdMap[String(weirdness)] + " ";
+      }
+      if (intensity && intensity !== "1") {
+        controlLine += "Creative intensity: " + intensity + "/5. " + intensityMap[String(intensity)];
+      }
+      if (controlLine.trim()) parts.push(controlLine.trim());
+    }
+
+    var purposeBits = [];
+    if (imagePurpose) purposeBits.push("The image should work well as a " + lower(imagePurpose));
+    if (aspectRatio) purposeBits.push("compose it for a " + aspectRatio + " image");
+    if (purposeBits.length) {
+      var purposeLine = purposeBits.join(". ");
+      if (!purposeLine.endsWith(".")) purposeLine += ".";
+      parts.push(purposeLine);
+    }
+
+    if (storyDirection) {
+      parts.push("Additional creative direction: " + storyDirection + ".");
+    }
 
     var ruleList = selectedRules();
     if (avoidCustom) ruleList.push(avoidCustom);
-    var rulesLine = ruleList.length ? "Rules and avoidances: " + ruleList.join("; ") + "." : "";
+    if (ruleList.length) {
+      parts.push("Rules and avoidances: " + ruleList.join("; ") + ".");
+    }
 
-    var qualityLine = "Highly intentional, visually coherent, polished, aesthetically strong, and visually readable with a clear focal point.";
-    if (state.mode === "Lean") qualityLine = "Highly intentional, visually coherent, polished, and clean.";
-    if (state.mode === "Detailed") qualityLine = "Highly intentional, visually coherent, polished, layered, aesthetically refined, visually readable, and rich with art-direction quality detail.";
+    var qualityLine = "";
+    if (state.mode === "Lean") {
+      qualityLine = "Highly intentional, visually coherent, polished, and clean.";
+    } else if (state.mode === "Detailed") {
+      qualityLine = "Highly intentional, visually coherent, polished, layered, aesthetically refined, visually readable, and rich with art-direction quality detail.";
+    } else if (state.mode === "Balanced") {
+      qualityLine = "Highly intentional, visually coherent, polished, aesthetically strong, and visually readable with a clear focal point.";
+    }
+
+    if (qualityLine) parts.push(qualityLine);
 
     var boostLines = [];
     if (hasValue(state.boosts, "cinematic")) boostLines.push("Make the image feel more cinematic, with stronger visual storytelling, richer lighting contrast, and a more memorable frame.");
@@ -962,31 +1351,69 @@ Highly intentional, visually coherent, polished, aesthetically strong, and visua
     if (hasValue(state.boosts, "mystery")) boostLines.push("Add subtle mystery and unanswered narrative tension, suggesting a larger story beyond the frame.");
     if (hasValue(state.boosts, "clean")) boostLines.push("Simplify unnecessary clutter, strengthen the focal point, and make the overall visual language cleaner and more controlled.");
 
-    var parts = [subjectLine, worldLine, moodLine, styleLine, controlLine, purposeLine, extraLine, rulesLine, qualityLine, boostLines.join(" ")];
-    return parts.filter(function (p) { return p && p.trim(); }).join("\n\n");
+    if (boostLines.length) {
+      parts.push(boostLines.join(" "));
+    }
+
+    return parts.filter(function (p) {
+      return p && p.trim();
+    }).join("\n\n");
   }
 
   function updatePrompt() {
     try {
-      if (el("weirdnessLabel")) el("weirdnessLabel").textContent = weirdnessLabel(getValue("weirdness"));
-      if (el("intensityLabel")) el("intensityLabel").textContent = intensityLabel(getValue("intensity"));
-      if (el("promptOutput")) el("promptOutput").value = buildPrompt();
+      updatePaletteSwatches();
+
+      var weirdVal = getValue("weirdness");
+      var intensityVal = getValue("intensity");
+
+      if (el("weirdnessLabel")) {
+        el("weirdnessLabel").textContent = weirdnessLabel(weirdVal);
+      }
+
+      if (el("intensityLabel")) {
+        el("intensityLabel").textContent = intensityLabel(intensityVal);
+      }
+
+      if (!hasAnySelections()) {
+        if (el("promptOutput")) el("promptOutput").value = "";
+        if (el("statusLine")) el("statusLine").textContent = "Status: Waiting for your selections.";
+
+        if (el("summaryTokens")) {
+          el("summaryTokens").innerHTML =
+            '<span class="token"><strong>Type:</strong> —</span>' +
+            '<span class="token"><strong>Reality:</strong> —</span>' +
+            '<span class="token"><strong>Subject:</strong> —</span>' +
+            '<span class="token"><strong>Setting:</strong> —</span>' +
+            '<span class="token"><strong>Palette:</strong> —</span>' +
+            '<span class="token"><strong>Aspect:</strong> —</span>';
+        }
+
+        return;
+      }
+
+      if (el("promptOutput")) {
+        el("promptOutput").value = buildPrompt();
+      }
 
       if (el("summaryTokens")) {
         el("summaryTokens").innerHTML =
-          '<span class="token"><strong>Type:</strong> ' + getValue("imageType") + '</span>' +
-          '<span class="token"><strong>Reality:</strong> ' + getValue("realityLevel") + '</span>' +
-          '<span class="token"><strong>Subject:</strong> ' + getValue("subjectMode") + '</span>' +
-          '<span class="token"><strong>Setting:</strong> ' + getValue("setting") + '</span>' +
-          '<span class="token"><strong>Palette:</strong> ' + getValue("palette") + '</span>' +
-          '<span class="token"><strong>Aspect:</strong> ' + getValue("aspectRatio") + '</span>' +
-          '<span class="token"><strong>Mode:</strong> ' + state.mode + '</span>';
+          '<span class="token"><strong>Type:</strong> ' + (getValue("imageType") || "—") + '</span>' +
+          '<span class="token"><strong>Reality:</strong> ' + (getValue("realityLevel") || "—") + '</span>' +
+          '<span class="token"><strong>Subject:</strong> ' + (getValue("subjectMode") || "—") + '</span>' +
+          '<span class="token"><strong>Setting:</strong> ' + (getValue("setting") || "—") + '</span>' +
+          '<span class="token"><strong>Palette:</strong> ' + (getValue("palette") || "—") + '</span>' +
+          '<span class="token"><strong>Aspect:</strong> ' + (getValue("aspectRatio") || "—") + '</span>' +
+          '<span class="token"><strong>Mode:</strong> ' + (state.mode || "—") + '</span>';
       }
 
-      if (el("statusLine")) el("statusLine").textContent = "Status: JavaScript is running. Prompt updated.";
-      if (el("scriptWarning")) el("scriptWarning").style.display = "none";
+      if (el("statusLine")) {
+        el("statusLine").textContent = "Status: Prompt updated.";
+      }
     } catch (err) {
-      if (el("statusLine")) el("statusLine").textContent = "Status: JavaScript error: " + err.message;
+      if (el("statusLine")) {
+        el("statusLine").textContent = "Status: JavaScript error: " + err.message;
+      }
     }
   }
 
@@ -1021,9 +1448,17 @@ Highly intentional, visually coherent, polished, aesthetically strong, and visua
     var modes = document.querySelectorAll(".pill[data-single='mode']");
     for (var k = 0; k < modes.length; k++) {
       modes[k].addEventListener("click", function () {
-        state.mode = this.getAttribute("data-value");
-        for (var m = 0; m < modes.length; m++) modes[m].classList.remove("active");
-        this.classList.add("active");
+        var value = this.getAttribute("data-value");
+
+        if (state.mode === value) {
+          state.mode = "";
+          this.classList.remove("active");
+        } else {
+          state.mode = value;
+          for (var m = 0; m < modes.length; m++) modes[m].classList.remove("active");
+          this.classList.add("active");
+        }
+
         updatePrompt();
       });
     }
@@ -1038,19 +1473,39 @@ Highly intentional, visually coherent, polished, aesthetically strong, and visua
       });
     }
 
+    var swatches = document.querySelectorAll(".swatchCard");
+    for (var s = 0; s < swatches.length; s++) {
+      swatches[s].addEventListener("click", function () {
+        var palette = this.getAttribute("data-palette");
+        if (el("palette")) el("palette").value = palette;
+        updatePaletteSwatches();
+        updatePrompt();
+      });
+    }
+
     var copyBtn = el("copyPromptBtn");
     if (copyBtn) {
       copyBtn.addEventListener("click", function () {
-        var prompt = el("promptOutput").value;
+        var output = el("promptOutput");
+        var prompt = output ? output.value : "";
+
+        if (!prompt.trim()) {
+          if (el("statusLine")) el("statusLine").textContent = "Status: Nothing to copy yet.";
+          return;
+        }
+
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(prompt);
         } else {
-          el("promptOutput").select();
+          output.select();
           document.execCommand("copy");
         }
+
         var old = copyBtn.textContent;
         copyBtn.textContent = "Copied";
-        setTimeout(function () { copyBtn.textContent = old; }, 1100);
+        setTimeout(function () {
+          copyBtn.textContent = old;
+        }, 1100);
       });
     }
 
@@ -1063,10 +1518,11 @@ Highly intentional, visually coherent, polished, aesthetically strong, and visua
           "a masked figure holding a miniature thunderstorm in a glass cube",
           "an impossible staircase made of fog, velvet, and broken mirrors",
           "a mysterious floating relic surrounded by smoke and flowers",
-          "no single subject, only fractured light, ribbons, and metallic dust",
+          "fractured light, ribbons, and metallic dust with no clear subject",
           "a giant mechanical angel descending through rain",
           "a porcelain astronaut kneeling beside a glowing red tree"
         ];
+
         var bgs = [
           "wet reflective ground, smoke, distant lights, and layered depth",
           "towering structures, drifting fog, and abstract geometry in the air",
@@ -1075,6 +1531,7 @@ Highly intentional, visually coherent, polished, aesthetically strong, and visua
           "dark void-like space with luminous edges and suspended particles",
           "lush overgrowth, shimmering light, and hidden structures in the distance"
         ];
+
         var stories = [
           "Make it feel like the final scene of a dream the viewer half-remembers.",
           "Give it the emotional logic of a sacred vision and the visual confidence of a fashion campaign.",
@@ -1082,12 +1539,62 @@ Highly intentional, visually coherent, polished, aesthetically strong, and visua
           "Make it feel like a forgotten world revealing itself for one second.",
           "Create narrative tension, as if something important is about to happen just outside the frame."
         ];
-        function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
-        el("subjectDesc").value = pick(subjects);
-        el("backgroundDetails").value = pick(bgs);
-        el("storyDirection").value = pick(stories);
-        el("weirdness").value = String(Math.floor(Math.random() * 6));
-        el("intensity").value = String(1 + Math.floor(Math.random() * 5));
+
+        function pick(arr) {
+          return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+        function setRandomSelect(id) {
+          var node = el(id);
+          if (!node || !node.options || node.options.length <= 1) return;
+          node.selectedIndex = 1 + Math.floor(Math.random() * (node.options.length - 1));
+        }
+
+        setRandomSelect("imageType");
+        setRandomSelect("realityLevel");
+        setRandomSelect("subjectMode");
+        setRandomSelect("aspectRatio");
+        setRandomSelect("setting");
+        setRandomSelect("eraFlavor");
+        setRandomSelect("palette");
+        setRandomSelect("imagePurpose");
+        setRandomSelect("lighting");
+        setRandomSelect("composition");
+        setRandomSelect("styleMedium");
+        setRandomSelect("detailLevel");
+
+        if (el("subjectDesc")) el("subjectDesc").value = pick(subjects);
+        if (el("backgroundDetails")) el("backgroundDetails").value = pick(bgs);
+        if (el("storyDirection")) el("storyDirection").value = pick(stories);
+        if (el("weirdness")) el("weirdness").value = String(Math.floor(Math.random() * 6));
+        if (el("intensity")) el("intensity").value = String(1 + Math.floor(Math.random() * 5));
+
+        state.moods = ["Strange", "Dreamlike"];
+        state.textures = ["Glassy", "Smoky"];
+        state.motifs = ["Fog", "Mirrors"];
+        state.energies = ["Cinematic"];
+        state.combos = [];
+        state.mode = "Balanced";
+        state.boosts = [];
+
+        document.querySelectorAll(".pill").forEach(function (p) {
+          p.classList.remove("active");
+        });
+
+        document.querySelectorAll(".pill[data-group]").forEach(function (p) {
+          var group = p.getAttribute("data-group");
+          var value = p.getAttribute("data-value");
+          if (state[group] && hasValue(state[group], value)) {
+            p.classList.add("active");
+          }
+        });
+
+        document.querySelectorAll(".pill[data-single='mode']").forEach(function (p) {
+          if (p.getAttribute("data-value") === state.mode) {
+            p.classList.add("active");
+          }
+        });
+
         updatePrompt();
       });
     }
