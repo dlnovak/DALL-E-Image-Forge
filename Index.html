@@ -1,0 +1,1116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ChatGPT Image Forge v3</title>
+<style>
+  :root {
+    --bg: #080a12;
+    --panel: #111629;
+    --panel2: #151c33;
+    --text: #eef6ff;
+    --muted: #97a6d6;
+    --line: #253054;
+    --accent: #00d5ff;
+    --accent2: #ff4fd8;
+    --pill: #18213f;
+    --pillActive: #073f5f;
+    --input: #0d1326;
+    --shadow: 0 18px 50px rgba(0,0,0,.35);
+  }
+
+  body.theme-studio {
+    --bg: #f4f6fa;
+    --panel: #ffffff;
+    --panel2: #f7f9fc;
+    --text: #121826;
+    --muted: #546078;
+    --line: #dbe3ef;
+    --accent: #2563eb;
+    --accent2: #7c3aed;
+    --pill: #eef3fb;
+    --pillActive: #d6e5ff;
+    --input: #ffffff;
+    --shadow: 0 18px 40px rgba(30,41,59,.12);
+  }
+
+  body.theme-archive {
+    --bg: #14100d;
+    --panel: #1f1914;
+    --panel2: #261f19;
+    --text: #f8efe3;
+    --muted: #ccbaa5;
+    --line: #3a2f26;
+    --accent: #d6a354;
+    --accent2: #9e7651;
+    --pill: #2b221b;
+    --pillActive: #5d4223;
+    --input: #17120e;
+  }
+
+  body.theme-novak {
+    --bg: #090909;
+    --panel: #151515;
+    --panel2: #1f1f1f;
+    --text: #f5f5f5;
+    --muted: #bbbbbb;
+    --line: #303030;
+    --accent: #ffffff;
+    --accent2: #777777;
+    --pill: #232323;
+    --pillActive: #3a3a3a;
+    --input: #101010;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background:
+      radial-gradient(circle at top left, color-mix(in srgb, var(--accent) 18%, transparent), transparent 32rem),
+      radial-gradient(circle at top right, color-mix(in srgb, var(--accent2) 16%, transparent), transparent 34rem),
+      var(--bg);
+    color: var(--text);
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+
+  .app {
+    max-width: 1580px;
+    margin: 0 auto;
+    padding: 22px;
+  }
+
+  .topbar {
+    display: grid;
+    grid-template-columns: 1fr 260px;
+    gap: 16px;
+    margin-bottom: 18px;
+    align-items: stretch;
+  }
+
+  .brand, .themeBox, .card, .warning {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    box-shadow: var(--shadow);
+  }
+
+  .brand { padding: 18px 20px; }
+
+  h1 { margin: 0 0 7px; font-size: 1.45rem; }
+  h2 { font-size: 1rem; margin: 0 0 8px; }
+
+  .brand p, .note, .small, .status {
+    color: var(--muted);
+    line-height: 1.45;
+  }
+
+  .brand p { margin: 0; }
+
+  .themeBox {
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 7px;
+  }
+
+  .warning {
+    padding: 13px 15px;
+    margin-bottom: 18px;
+    background: color-mix(in srgb, var(--panel) 85%, var(--accent) 15%);
+  }
+
+  .warning strong { color: var(--text); }
+
+  .layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr 0.95fr;
+    gap: 18px;
+  }
+
+  .col { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+  .card { padding: 16px; }
+  .note { font-size: .9rem; margin: 0 0 14px; }
+
+  .grid2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .full { grid-column: 1 / -1; }
+
+  label {
+    color: var(--muted);
+    font-size: .84rem;
+    font-weight: 700;
+    letter-spacing: .02em;
+  }
+
+  select, input[type="text"], textarea {
+    width: 100%;
+    color: var(--text);
+    background: var(--input);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 11px 12px;
+    font-size: .95rem;
+    outline: none;
+  }
+
+  textarea {
+    resize: vertical;
+    min-height: 105px;
+    line-height: 1.45;
+  }
+
+  select:focus, input:focus, textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
+  }
+
+  .pills { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  .pill, button {
+    border: 1px solid var(--line);
+    background: var(--pill);
+    color: var(--text);
+    border-radius: 999px;
+    padding: 9px 12px;
+    font-size: .86rem;
+    cursor: pointer;
+    transition: .15s ease;
+  }
+
+  button { border-radius: 12px; background: var(--panel2); }
+
+  .pill:hover, button:hover {
+    transform: translateY(-1px);
+    border-color: var(--accent);
+  }
+
+  .pill.active, button.active {
+    background: var(--pillActive);
+    border-color: var(--accent);
+  }
+
+  .primary {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border: 0;
+    color: white;
+    font-weight: 700;
+  }
+
+  .divider { height: 1px; background: var(--line); margin: 14px 0; }
+
+  .rangeRow {
+    display: grid;
+    grid-template-columns: 1fr 105px;
+    gap: 10px;
+    align-items: center;
+  }
+
+  input[type="range"] { width: 100%; accent-color: var(--accent); }
+
+  .stat {
+    text-align: center;
+    border: 1px solid var(--line);
+    background: var(--panel2);
+    border-radius: 12px;
+    padding: 9px 8px;
+    font-size: .84rem;
+  }
+
+  .checks { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  .check {
+    display: flex;
+    gap: 9px;
+    align-items: flex-start;
+    border: 1px solid var(--line);
+    background: var(--panel2);
+    border-radius: 12px;
+    padding: 10px;
+    font-size: .9rem;
+  }
+
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+  #promptOutput {
+    min-height: 560px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: .9rem;
+    line-height: 1.5;
+    white-space: pre-wrap;
+  }
+
+  .token {
+    display: inline-flex;
+    gap: 6px;
+    border: 1px solid var(--line);
+    background: var(--panel2);
+    border-radius: 999px;
+    padding: 8px 10px;
+    font-size: .82rem;
+    margin: 0 7px 7px 0;
+  }
+
+  .status { font-size: .83rem; margin-top: 10px; }
+
+  @media (max-width: 1220px) {
+    .layout, .topbar { grid-template-columns: 1fr; }
+  }
+
+  @media (max-width: 720px) {
+    .grid2, .checks { grid-template-columns: 1fr; }
+    .app { padding: 14px; }
+  }
+</style>
+</head>
+
+<body class="theme-cyber">
+<div class="app">
+  <div class="topbar">
+    <div class="brand">
+      <h1>ChatGPT Image Forge v3</h1>
+      <p>Build prompts for cinematic scenes, surreal worlds, abstract art, posters, game visuals, objects, creatures, environments, and visual thunderbeasts.</p>
+    </div>
+
+    <div class="themeBox">
+      <label for="themeSelect">Theme</label>
+      <select id="themeSelect">
+        <option value="theme-cyber">Cyber Neon</option>
+        <option value="theme-studio">Studio Light</option>
+        <option value="theme-archive">Archive / Museum</option>
+        <option value="theme-novak">Novak Black Glass</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="warning" id="scriptWarning">
+    <strong>Preview note:</strong> If this line stays visible and the status says “JavaScript has not started,” the ChatGPT file preview is blocking scripts. Open the file in Safari, Chrome, VS Code Live Server, or GitHub Pages to use the interactive builder.
+  </div>
+
+  <div class="layout">
+    <div class="col">
+      <section class="card">
+        <h2>1) Core Image Setup</h2>
+        <p class="note">Choose the bones of the image.</p>
+
+        <div class="grid2">
+          <div class="field">
+            <label for="imageType">Main image type</label>
+            <select id="imageType">
+              <option>Cinematic Scene</option>
+              <option>Surreal Portrait</option>
+              <option>Abstract Artwork</option>
+              <option selected>Futuristic Poster</option>
+              <option>Album Cover Style</option>
+              <option>Fashion Editorial</option>
+              <option>Fantasy Environment</option>
+              <option>Sci-Fi Environment</option>
+              <option>Horror Atmosphere</option>
+              <option>Dream Image</option>
+              <option>Product / Object Study</option>
+              <option>Mythic Symbolic Image</option>
+              <option>Glitch Art</option>
+              <option>Retro Game Image</option>
+              <option>Architectural Scene</option>
+              <option>Nature / Landscape</option>
+              <option>Strange Creature</option>
+              <option>Spiritual / Visionary Art</option>
+              <option>Noir Street Scene</option>
+              <option>Minimalist Image</option>
+              <option>Maximalist Visual Chaos</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="realityLevel">Reality level</label>
+            <select id="realityLevel">
+              <option>Photorealistic</option>
+              <option>Hyperrealistic</option>
+              <option selected>Cinematic Realism</option>
+              <option>Slightly Surreal</option>
+              <option>Strongly Surreal</option>
+              <option>Dream Logic</option>
+              <option>Abstract</option>
+              <option>Painterly</option>
+              <option>Graphic Poster</option>
+              <option>16-Bit / Retro Game</option>
+              <option>Anime-Inspired</option>
+              <option>Collage</option>
+              <option>Sculpture-Like</option>
+              <option>Mixed Media</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="subjectMode">Subject mode</label>
+            <select id="subjectMode">
+              <option selected>Human Subject</option>
+              <option>Animal</option>
+              <option>Creature</option>
+              <option>Object</option>
+              <option>Vehicle</option>
+              <option>Building</option>
+              <option>Landscape</option>
+              <option>Abstract Form</option>
+              <option>Symbol / Icon</option>
+              <option>No Clear Subject</option>
+              <option>Multiple Subjects</option>
+              <option>Mysterious Figure</option>
+              <option>Silhouette Only</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="aspectRatio">Aspect ratio</label>
+            <select id="aspectRatio">
+              <option>1:1 square</option>
+              <option>4:5 vertical</option>
+              <option selected>9:16 vertical</option>
+              <option>16:9 widescreen</option>
+              <option>3:2 photo</option>
+              <option>2:3 vertical photo</option>
+              <option>21:9 cinematic</option>
+              <option>Poster tall</option>
+              <option>Banner wide</option>
+            </select>
+          </div>
+
+          <div class="field full">
+            <label for="subjectDesc">Subject description</label>
+            <input id="subjectDesc" type="text" value="a mysterious woman in black armor holding a glowing glass flower">
+          </div>
+
+          <div class="field">
+            <label for="setting">Setting / world</label>
+            <select id="setting">
+              <option>Empty Studio</option>
+              <option>City Street</option>
+              <option selected>Neon Metropolis</option>
+              <option>Desert</option>
+              <option>Forest</option>
+              <option>Ocean / Coast</option>
+              <option>Mountains</option>
+              <option>Abandoned Mall</option>
+              <option>Ancient Temple</option>
+              <option>Futuristic Interior</option>
+              <option>Industrial Factory</option>
+              <option>Dream Bedroom</option>
+              <option>Cosmic Space</option>
+              <option>Underground Tunnel</option>
+              <option>Museum</option>
+              <option>Rainy Alley</option>
+              <option>Floating Island</option>
+              <option>Arctic Wasteland</option>
+              <option>Suburban Night</option>
+              <option>Alien Planet</option>
+              <option>Blank Void</option>
+              <option>Painted Backdrop</option>
+              <option>Abstract Background</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="eraFlavor">Era flavor</label>
+            <select id="eraFlavor">
+              <option>None / Timeless</option>
+              <option>Ancient</option>
+              <option>Medieval</option>
+              <option>Victorian</option>
+              <option>1920s</option>
+              <option>1950s</option>
+              <option>1970s</option>
+              <option>1980s</option>
+              <option>1990s</option>
+              <option>Y2K</option>
+              <option selected>Near Future</option>
+              <option>Far Future</option>
+              <option>Alternate History</option>
+            </select>
+          </div>
+
+          <div class="field full">
+            <label for="backgroundDetails">Background details</label>
+            <textarea id="backgroundDetails">towering glass buildings, wet reflective streets, drifting mist, distant holographic light, layered urban depth</textarea>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>2) Mood + Color</h2>
+        <p class="note">Tap pills to add or remove them.</p>
+
+        <div class="field">
+          <label>Mood</label>
+          <div id="moodPills" class="pills">
+            <button type="button" class="pill active" data-group="moods" data-value="Eerie">Eerie</button>
+            <button type="button" class="pill active" data-group="moods" data-value="Elegant">Elegant</button>
+            <button type="button" class="pill active" data-group="moods" data-value="Dangerous">Dangerous</button>
+            <button type="button" class="pill" data-group="moods" data-value="Dreamlike">Dreamlike</button>
+            <button type="button" class="pill" data-group="moods" data-value="Mythic">Mythic</button>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="grid2">
+          <div class="field">
+            <label for="palette">Color palette</label>
+            <select id="palette">
+              <option>Black and White</option>
+              <option>Warm Golden</option>
+              <option>Neon Orange + Teal</option>
+              <option>Deep Blue + Silver</option>
+              <option>Crimson + Black</option>
+              <option>Emerald + Gold</option>
+              <option>Pastel Dream</option>
+              <option>Acid Green + Magenta</option>
+              <option>Desert Tan + Sky Blue</option>
+              <option>Burgundy + Cream</option>
+              <option selected>Electric Purple + Cyan</option>
+              <option>Rust + Bone White</option>
+              <option>Ice Blue + Pale Gray</option>
+              <option>Amber + Smoke</option>
+              <option>Candy Colors</option>
+              <option>Muted Vintage</option>
+              <option>Monochrome Red</option>
+              <option>Monochrome Blue</option>
+              <option>Natural Earth Tones</option>
+              <option>High-Saturation Fantasy</option>
+              <option>Washed-Out Film</option>
+              <option>User Custom</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="imagePurpose">Image purpose</label>
+            <select id="imagePurpose">
+              <option>Instagram Post</option>
+              <option selected>Poster</option>
+              <option>Album Cover</option>
+              <option>Concept Art</option>
+              <option>Character Reveal</option>
+              <option>Environmental Study</option>
+              <option>Fashion Campaign</option>
+              <option>Product Shot</option>
+              <option>Story Moment</option>
+              <option>Wallpaper</option>
+              <option>Website Hero Image</option>
+              <option>Game Screenshot</option>
+              <option>Book Cover</option>
+            </select>
+          </div>
+
+          <div class="field full">
+            <label for="customColors">Custom colors</label>
+            <input id="customColors" type="text" placeholder="Example: bruised violet, dirty gold, pale hospital green">
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="field">
+          <label>Color combo pills</label>
+          <div id="comboPills" class="pills">
+            <button type="button" class="pill" data-group="combos" data-value="Orange / Teal">Orange / Teal</button>
+            <button type="button" class="pill" data-group="combos" data-value="Blue / Silver">Blue / Silver</button>
+            <button type="button" class="pill" data-group="combos" data-value="Red / Black">Red / Black</button>
+            <button type="button" class="pill" data-group="combos" data-value="Violet / Amber">Violet / Amber</button>
+            <button type="button" class="pill" data-group="combos" data-value="Black / Neon Blue">Black / Neon Blue</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>3) Style + Finish</h2>
+        <p class="note">How the image feels rendered.</p>
+
+        <div class="grid2">
+          <div class="field">
+            <label for="lighting">Lighting</label>
+            <select id="lighting">
+              <option>Soft Natural Light</option>
+              <option>Golden Hour</option>
+              <option>Blue Hour</option>
+              <option>Harsh Flash</option>
+              <option>Neon Glow</option>
+              <option>Candlelit</option>
+              <option>Moonlit</option>
+              <option>Volumetric Light</option>
+              <option selected>Dramatic Rim Light</option>
+              <option>High Contrast</option>
+              <option>Low-Key Shadows</option>
+              <option>Studio Softbox</option>
+              <option>Backlit Silhouette</option>
+              <option>Glowing Object Light</option>
+              <option>Overcast Diffusion</option>
+              <option>Lightning Storm</option>
+              <option>Underwater Light</option>
+              <option>Firelight</option>
+              <option>Fluorescent Interior</option>
+              <option>Dreamy Bloom</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="composition">Composition</label>
+            <select id="composition">
+              <option>Centered Subject</option>
+              <option>Rule of Thirds</option>
+              <option>Symmetrical</option>
+              <option>Wide Establishing Shot</option>
+              <option>Close-Up</option>
+              <option>Extreme Close-Up</option>
+              <option>Full Body</option>
+              <option>Low Angle</option>
+              <option>High Angle</option>
+              <option>Over-the-Shoulder</option>
+              <option>Bird’s-Eye View</option>
+              <option>Worm’s-Eye View</option>
+              <option selected>Poster Composition</option>
+              <option>Editorial Framing</option>
+              <option>Minimal Negative Space</option>
+              <option>Vast Negative Space</option>
+              <option>Layered Depth</option>
+              <option>Chaotic Collage</option>
+              <option>Floating Elements</option>
+              <option>Cinematic Still Frame</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="styleMedium">Style / medium</label>
+            <select id="styleMedium">
+              <option>High-End Photography</option>
+              <option>35mm Film</option>
+              <option>70mm Cinema</option>
+              <option>Large Format Photography</option>
+              <option>Digital Mirrorless Sharpness</option>
+              <option>Oil Painting</option>
+              <option>Watercolor</option>
+              <option>Ink Illustration</option>
+              <option>Airbrush Poster</option>
+              <option>Retro VHS</option>
+              <option>1990s Video Game Render</option>
+              <option>16-Bit Pixel Art</option>
+              <option>Brutalist Graphic Design</option>
+              <option>Magazine Editorial</option>
+              <option>Concept Art</option>
+              <option>Matte Painting</option>
+              <option>Museum Installation</option>
+              <option>Clay / Ceramic Sculpture</option>
+              <option>Chrome Sculpture</option>
+              <option>Paper Collage</option>
+              <option>Album Cover</option>
+              <option>Fashion Campaign</option>
+              <option selected>Movie Poster</option>
+              <option>Game Cover Art</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="detailLevel">Detail level</label>
+            <select id="detailLevel">
+              <option>Minimal</option>
+              <option>Clean</option>
+              <option>Balanced</option>
+              <option selected>Richly Detailed</option>
+              <option>Ultra Detailed</option>
+              <option>Maximalist</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="field">
+          <label>Texture / finish</label>
+          <div id="texturePills" class="pills">
+            <button type="button" class="pill active" data-group="textures" data-value="Glossy">Glossy</button>
+            <button type="button" class="pill active" data-group="textures" data-value="Chrome">Chrome</button>
+            <button type="button" class="pill active" data-group="textures" data-value="Glitch Fragments">Glitch Fragments</button>
+            <button type="button" class="pill" data-group="textures" data-value="Wet">Wet</button>
+            <button type="button" class="pill" data-group="textures" data-value="Holographic">Holographic</button>
+            <button type="button" class="pill" data-group="textures" data-value="Grainy Film">Grainy Film</button>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="field">
+          <label>Visual energy</label>
+          <div id="energyPills" class="pills">
+            <button type="button" class="pill active" data-group="energies" data-value="Cinematic">Cinematic</button>
+            <button type="button" class="pill active" data-group="energies" data-value="Editorial">Editorial</button>
+            <button type="button" class="pill" data-group="energies" data-value="Dreamy">Dreamy</button>
+            <button type="button" class="pill" data-group="energies" data-value="Mythic">Mythic</button>
+            <button type="button" class="pill" data-group="energies" data-value="Chaotic">Chaotic</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="col">
+      <section class="card">
+        <h2>4) Motifs + Special Flavor</h2>
+        <p class="note">The spice rack, the smoke machine, the secret door.</p>
+
+        <div class="field">
+          <label>Visual motifs</label>
+          <div id="motifPills" class="pills">
+            <button type="button" class="pill active" data-group="motifs" data-value="Glass">Glass</button>
+            <button type="button" class="pill active" data-group="motifs" data-value="Fog">Fog</button>
+            <button type="button" class="pill active" data-group="motifs" data-value="Neon Geometry">Neon Geometry</button>
+            <button type="button" class="pill" data-group="motifs" data-value="Mirrors">Mirrors</button>
+            <button type="button" class="pill" data-group="motifs" data-value="Flowers">Flowers</button>
+            <button type="button" class="pill" data-group="motifs" data-value="Crystals">Crystals</button>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="field">
+          <label for="storyDirection">Extra creative direction</label>
+          <textarea id="storyDirection">Make her feel like the final guardian of a city that forgot its own name. The glass flower should look sacred and dangerous.</textarea>
+        </div>
+
+        <div class="field" style="margin-top:12px;">
+          <label for="avoidCustom">Custom avoid / negative notes</label>
+          <textarea id="avoidCustom" placeholder="Example: avoid goofy expressions, avoid cartoon look, avoid clutter"></textarea>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>5) Weirdness + Control</h2>
+        <p class="note">Reality has a volume knob. This is it.</p>
+
+        <div class="field">
+          <label for="weirdness">Weirdness level</label>
+          <div class="rangeRow">
+            <input id="weirdness" type="range" min="0" max="5" step="1" value="3">
+            <div id="weirdnessLabel" class="stat">3 · Surreal</div>
+          </div>
+        </div>
+
+        <div class="field" style="margin-top:14px;">
+          <label for="intensity">Creative intensity</label>
+          <div class="rangeRow">
+            <input id="intensity" type="range" min="1" max="5" step="1" value="3">
+            <div id="intensityLabel" class="stat">3 · Balanced</div>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="field">
+          <label>Prompt mode</label>
+          <div id="modePills" class="pills">
+            <button type="button" class="pill" data-single="mode" data-value="Lean">Lean</button>
+            <button type="button" class="pill active" data-single="mode" data-value="Balanced">Balanced</button>
+            <button type="button" class="pill" data-single="mode" data-value="Detailed">Detailed</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>6) Rules + Guardrails</h2>
+        <p class="note">Keep the forge from adding accidental nonsense.</p>
+
+        <div class="checks">
+          <label class="check"><input type="checkbox" class="ruleCheck" value="No text" checked> No text</label>
+          <label class="check"><input type="checkbox" class="ruleCheck" value="No logos" checked> No logos</label>
+          <label class="check"><input type="checkbox" class="ruleCheck" value="No watermark" checked> No watermark</label>
+          <label class="check"><input type="checkbox" class="ruleCheck" value="No extra limbs" checked> No extra limbs</label>
+          <label class="check"><input type="checkbox" class="ruleCheck" value="No distorted faces" checked> No distorted faces</label>
+          <label class="check"><input type="checkbox" class="ruleCheck" value="No messy hands" checked> No messy hands</label>
+          <label class="check"><input type="checkbox" class="ruleCheck" value="No cartoon look"> No cartoon look</label>
+          <label class="check"><input type="checkbox" class="ruleCheck" value="No people"> No people</label>
+          <label class="check"><input type="checkbox" class="ruleCheck" value="No visible signage" checked> No visible signage</label>
+          <label class="check"><input type="checkbox" class="ruleCheck" value="Keep the main subject fully in frame"> Keep subject fully in frame</label>
+          <label class="check"><input type="checkbox" class="ruleCheck" value="Avoid clutter"> Avoid clutter</label>
+          <label class="check"><input type="checkbox" class="ruleCheck" value="Avoid AI plastic skin"> Avoid AI plastic skin</label>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>7) Quick Boost Buttons</h2>
+        <p class="note">Press once to add flavor. Press again to remove it.</p>
+
+        <div class="actions">
+          <button type="button" data-boost="cinematic">More Cinematic</button>
+          <button type="button" data-boost="surreal">More Surreal</button>
+          <button type="button" data-boost="abstract">More Abstract</button>
+          <button type="button" data-boost="photo">More Photographic</button>
+          <button type="button" data-boost="fashion">Editorial Energy</button>
+          <button type="button" data-boost="mystery">Add Mystery</button>
+          <button type="button" data-boost="clean">Simplify</button>
+        </div>
+      </section>
+    </div>
+
+    <div class="col">
+      <section class="card">
+        <h2>Generated Prompt</h2>
+        <p class="note">A starter prompt appears even if JavaScript is blocked. The interactive version updates live when scripts are allowed.</p>
+
+        <div class="actions" style="margin-bottom:12px;">
+          <button class="primary" id="copyPromptBtn" type="button">Copy Prompt</button>
+          <button id="randomizeBtn" type="button">Randomize</button>
+          <button id="resetBtn" type="button">Reset</button>
+        </div>
+
+        <textarea id="promptOutput" spellcheck="false">Create a cinematic realism futuristic poster featuring a mysterious woman in black armor holding a glowing glass flower.
+
+The image is set in a neon metropolis with a near future flavor. Background details: towering glass buildings, wet reflective streets, drifting mist, distant holographic light, layered urban depth.
+
+Mood: eerie, elegant, and dangerous. Visual energy: cinematic and editorial. Color palette: electric purple and cyan.
+
+Lighting should be dramatic rim light. Composition should use poster composition. Style should feel like movie poster. Detail level should be richly detailed. Surface and finish qualities: glossy, chrome, and glitch fragments. Incorporate motifs such as glass, fog, and neon geometry.
+
+Weirdness level: 3/5. Introduce surreal elements in a visually coherent way. Creative intensity: 3/5. Balance clarity with imagination.
+
+The image should work well as a poster. Compose it for a 9:16 vertical image.
+
+Additional creative direction: Make her feel like the final guardian of a city that forgot its own name. The glass flower should look sacred and dangerous.
+
+Rules and avoidances: No text; No logos; No watermark; No extra limbs; No distorted faces; No messy hands; No visible signage.
+
+Highly intentional, visually coherent, polished, aesthetically strong, and visually readable with a clear focal point.</textarea>
+
+        <div id="statusLine" class="status">Status: JavaScript has not started. If this does not change, open the file in Safari, Chrome, VS Code Live Server, or GitHub Pages.</div>
+
+        <div class="divider"></div>
+
+        <div class="small"><strong>Live summary:</strong></div>
+        <div id="summaryTokens" style="margin-top:10px;">
+          <span class="token"><strong>Type:</strong> Futuristic Poster</span>
+          <span class="token"><strong>Reality:</strong> Cinematic Realism</span>
+          <span class="token"><strong>Aspect:</strong> 9:16 vertical</span>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var state = {
+    moods: ["Eerie", "Elegant", "Dangerous"],
+    textures: ["Glossy", "Chrome", "Glitch Fragments"],
+    motifs: ["Glass", "Fog", "Neon Geometry"],
+    energies: ["Cinematic", "Editorial"],
+    combos: [],
+    mode: "Balanced",
+    boosts: []
+  };
+
+  function el(id) { return document.getElementById(id); }
+
+  function getValue(id) {
+    var node = el(id);
+    return node ? String(node.value || "").trim() : "";
+  }
+
+  function hasValue(arr, value) {
+    return arr.indexOf(value) !== -1;
+  }
+
+  function toggleValue(arr, value) {
+    var index = arr.indexOf(value);
+    if (index === -1) arr.push(value);
+    else arr.splice(index, 1);
+  }
+
+  function naturalJoin(arr) {
+    if (!arr || arr.length === 0) return "";
+    if (arr.length === 1) return arr[0];
+    if (arr.length === 2) return arr[0] + " and " + arr[1];
+    return arr.slice(0, -1).join(", ") + ", and " + arr[arr.length - 1];
+  }
+
+  function selectedRules() {
+    var rules = [];
+    var checks = document.querySelectorAll(".ruleCheck");
+    for (var i = 0; i < checks.length; i++) {
+      if (checks[i].checked) rules.push(checks[i].value);
+    }
+    return rules;
+  }
+
+  function weirdnessLabel(value) {
+    var map = {
+      "0": "0 · Normal",
+      "1": "1 · Slightly Weird",
+      "2": "2 · Strange",
+      "3": "3 · Surreal",
+      "4": "4 · Dream Logic",
+      "5": "5 · Fever Dream"
+    };
+    return map[String(value)] || "3 · Surreal";
+  }
+
+  function intensityLabel(value) {
+    var map = {
+      "1": "1 · Restrained",
+      "2": "2 · Focused",
+      "3": "3 · Balanced",
+      "4": "4 · Bold",
+      "5": "5 · Unhinged"
+    };
+    return map[String(value)] || "3 · Balanced";
+  }
+
+  function lower(text) {
+    return String(text || "").toLowerCase();
+  }
+
+  function buildPrompt() {
+    var imageType = getValue("imageType");
+    var realityLevel = getValue("realityLevel");
+    var subjectMode = getValue("subjectMode");
+    var subjectDesc = getValue("subjectDesc");
+    var setting = getValue("setting");
+    var eraFlavor = getValue("eraFlavor");
+    var backgroundDetails = getValue("backgroundDetails");
+    var palette = getValue("palette");
+    var customColors = getValue("customColors");
+    var imagePurpose = getValue("imagePurpose");
+    var lighting = getValue("lighting");
+    var composition = getValue("composition");
+    var styleMedium = getValue("styleMedium");
+    var detailLevel = getValue("detailLevel");
+    var aspectRatio = getValue("aspectRatio");
+    var storyDirection = getValue("storyDirection");
+    var avoidCustom = getValue("avoidCustom");
+    var weirdness = getValue("weirdness");
+    var intensity = getValue("intensity");
+
+    var subjectLine;
+    if (subjectMode === "No Clear Subject") {
+      subjectLine = "Create a " + lower(realityLevel) + " " + lower(imageType) + " with no clear single subject.";
+    } else if (subjectDesc) {
+      subjectLine = "Create a " + lower(realityLevel) + " " + lower(imageType) + " featuring " + subjectDesc + ".";
+    } else {
+      subjectLine = "Create a " + lower(realityLevel) + " " + lower(imageType) + " featuring a compelling " + lower(subjectMode) + ".";
+    }
+
+    var worldLine = "The image is set in " + lower(setting);
+    if (eraFlavor && eraFlavor !== "None / Timeless") worldLine += " with a " + lower(eraFlavor) + " flavor";
+    worldLine += ".";
+    if (backgroundDetails) worldLine += " Background details: " + backgroundDetails + ".";
+
+    var moodBits = [];
+    if (state.moods.length) moodBits.push("Mood: " + lower(naturalJoin(state.moods)));
+    if (state.energies.length) moodBits.push("visual energy: " + lower(naturalJoin(state.energies)));
+    if (palette) moodBits.push("color palette: " + lower(palette));
+    if (customColors) moodBits.push("custom color notes: " + customColors);
+    if (state.combos.length) moodBits.push("accent color combinations: " + naturalJoin(state.combos));
+    var moodLine = moodBits.join(". ") + ".";
+
+    var styleBits = [
+      "Lighting should be " + lower(lighting),
+      "composition should use " + lower(composition),
+      "style should feel like " + lower(styleMedium),
+      "detail level should be " + lower(detailLevel)
+    ];
+    if (state.textures.length) styleBits.push("surface and finish qualities: " + lower(naturalJoin(state.textures)));
+    if (state.motifs.length) styleBits.push("incorporate motifs such as " + lower(naturalJoin(state.motifs)));
+    var styleLine = styleBits.join(". ") + ".";
+
+    var weirdMap = {
+      "0": "Keep the image grounded and realistic.",
+      "1": "Add only subtle unusual details.",
+      "2": "Allow noticeable strangeness while keeping the image coherent.",
+      "3": "Introduce surreal elements in a visually coherent way.",
+      "4": "Push into dream-logic territory with unusual forms and symbolic details.",
+      "5": "Go fully into visual fever dream territory while remaining artistically intentional."
+    };
+
+    var intensityMap = {
+      "1": "Keep the result restrained and focused.",
+      "2": "Keep the result controlled with a clear focal point.",
+      "3": "Balance clarity with imagination.",
+      "4": "Push the creativity boldly without losing the main idea.",
+      "5": "Push the imagination aggressively and make the image feel explosively inventive."
+    };
+
+    var controlLine = "Weirdness level: " + weirdness + "/5. " + weirdMap[String(weirdness)] + " Creative intensity: " + intensity + "/5. " + intensityMap[String(intensity)];
+    var purposeLine = "The image should work well as a " + lower(imagePurpose) + ". Compose it for a " + aspectRatio + " image.";
+    var extraLine = storyDirection ? "Additional creative direction: " + storyDirection + "." : "";
+
+    var ruleList = selectedRules();
+    if (avoidCustom) ruleList.push(avoidCustom);
+    var rulesLine = ruleList.length ? "Rules and avoidances: " + ruleList.join("; ") + "." : "";
+
+    var qualityLine = "Highly intentional, visually coherent, polished, aesthetically strong, and visually readable with a clear focal point.";
+    if (state.mode === "Lean") qualityLine = "Highly intentional, visually coherent, polished, and clean.";
+    if (state.mode === "Detailed") qualityLine = "Highly intentional, visually coherent, polished, layered, aesthetically refined, visually readable, and rich with art-direction quality detail.";
+
+    var boostLines = [];
+    if (hasValue(state.boosts, "cinematic")) boostLines.push("Make the image feel more cinematic, with stronger visual storytelling, richer lighting contrast, and a more memorable frame.");
+    if (hasValue(state.boosts, "surreal")) boostLines.push("Increase the surreal quality with more unexpected forms, impossible details, and dreamlike visual transitions.");
+    if (hasValue(state.boosts, "abstract")) boostLines.push("Push the image further toward abstraction, reducing literal realism and emphasizing shape, atmosphere, rhythm, and visual symbolism.");
+    if (hasValue(state.boosts, "photo")) boostLines.push("Make the image feel more photographic and believable, with realistic lens behavior, material response, and grounded visual coherence.");
+    if (hasValue(state.boosts, "fashion")) boostLines.push("Add high-end editorial energy, premium styling, elegant visual confidence, and fashion-campaign polish.");
+    if (hasValue(state.boosts, "mystery")) boostLines.push("Add subtle mystery and unanswered narrative tension, suggesting a larger story beyond the frame.");
+    if (hasValue(state.boosts, "clean")) boostLines.push("Simplify unnecessary clutter, strengthen the focal point, and make the overall visual language cleaner and more controlled.");
+
+    var parts = [subjectLine, worldLine, moodLine, styleLine, controlLine, purposeLine, extraLine, rulesLine, qualityLine, boostLines.join(" ")];
+    return parts.filter(function (p) { return p && p.trim(); }).join("\n\n");
+  }
+
+  function updatePrompt() {
+    try {
+      if (el("weirdnessLabel")) el("weirdnessLabel").textContent = weirdnessLabel(getValue("weirdness"));
+      if (el("intensityLabel")) el("intensityLabel").textContent = intensityLabel(getValue("intensity"));
+      if (el("promptOutput")) el("promptOutput").value = buildPrompt();
+
+      if (el("summaryTokens")) {
+        el("summaryTokens").innerHTML =
+          '<span class="token"><strong>Type:</strong> ' + getValue("imageType") + '</span>' +
+          '<span class="token"><strong>Reality:</strong> ' + getValue("realityLevel") + '</span>' +
+          '<span class="token"><strong>Subject:</strong> ' + getValue("subjectMode") + '</span>' +
+          '<span class="token"><strong>Setting:</strong> ' + getValue("setting") + '</span>' +
+          '<span class="token"><strong>Palette:</strong> ' + getValue("palette") + '</span>' +
+          '<span class="token"><strong>Aspect:</strong> ' + getValue("aspectRatio") + '</span>' +
+          '<span class="token"><strong>Mode:</strong> ' + state.mode + '</span>';
+      }
+
+      if (el("statusLine")) el("statusLine").textContent = "Status: JavaScript is running. Prompt updated.";
+      if (el("scriptWarning")) el("scriptWarning").style.display = "none";
+    } catch (err) {
+      if (el("statusLine")) el("statusLine").textContent = "Status: JavaScript error: " + err.message;
+    }
+  }
+
+  function attachEvents() {
+    var controls = document.querySelectorAll("select,input[type='text'],textarea,input[type='range'],.ruleCheck");
+    for (var i = 0; i < controls.length; i++) {
+      if (controls[i].id !== "promptOutput") {
+        controls[i].addEventListener("input", updatePrompt);
+        controls[i].addEventListener("change", updatePrompt);
+      }
+    }
+
+    var theme = el("themeSelect");
+    if (theme) {
+      theme.addEventListener("change", function () {
+        document.body.className = this.value;
+        updatePrompt();
+      });
+    }
+
+    var pills = document.querySelectorAll(".pill[data-group]");
+    for (var j = 0; j < pills.length; j++) {
+      pills[j].addEventListener("click", function () {
+        var group = this.getAttribute("data-group");
+        var value = this.getAttribute("data-value");
+        toggleValue(state[group], value);
+        this.classList.toggle("active");
+        updatePrompt();
+      });
+    }
+
+    var modes = document.querySelectorAll(".pill[data-single='mode']");
+    for (var k = 0; k < modes.length; k++) {
+      modes[k].addEventListener("click", function () {
+        state.mode = this.getAttribute("data-value");
+        for (var m = 0; m < modes.length; m++) modes[m].classList.remove("active");
+        this.classList.add("active");
+        updatePrompt();
+      });
+    }
+
+    var boosts = document.querySelectorAll("[data-boost]");
+    for (var b = 0; b < boosts.length; b++) {
+      boosts[b].addEventListener("click", function () {
+        var key = this.getAttribute("data-boost");
+        toggleValue(state.boosts, key);
+        this.classList.toggle("active");
+        updatePrompt();
+      });
+    }
+
+    var copyBtn = el("copyPromptBtn");
+    if (copyBtn) {
+      copyBtn.addEventListener("click", function () {
+        var prompt = el("promptOutput").value;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(prompt);
+        } else {
+          el("promptOutput").select();
+          document.execCommand("copy");
+        }
+        var old = copyBtn.textContent;
+        copyBtn.textContent = "Copied";
+        setTimeout(function () { copyBtn.textContent = old; }, 1100);
+      });
+    }
+
+    var randomizeBtn = el("randomizeBtn");
+    if (randomizeBtn) {
+      randomizeBtn.addEventListener("click", function () {
+        var subjects = [
+          "a chrome wolf with ember eyes standing in shallow black water",
+          "a cathedral-sized jellyfish drifting over a silent city",
+          "a masked figure holding a miniature thunderstorm in a glass cube",
+          "an impossible staircase made of fog, velvet, and broken mirrors",
+          "a mysterious floating relic surrounded by smoke and flowers",
+          "no single subject, only fractured light, ribbons, and metallic dust",
+          "a giant mechanical angel descending through rain",
+          "a porcelain astronaut kneeling beside a glowing red tree"
+        ];
+        var bgs = [
+          "wet reflective ground, smoke, distant lights, and layered depth",
+          "towering structures, drifting fog, and abstract geometry in the air",
+          "cracked stone, glowing symbols, atmospheric haze, and long shadows",
+          "floating debris, impossible perspective, and subtle light shafts",
+          "dark void-like space with luminous edges and suspended particles",
+          "lush overgrowth, shimmering light, and hidden structures in the distance"
+        ];
+        var stories = [
+          "Make it feel like the final scene of a dream the viewer half-remembers.",
+          "Give it the emotional logic of a sacred vision and the visual confidence of a fashion campaign.",
+          "It should feel dangerous, beautiful, and slightly impossible.",
+          "Make it feel like a forgotten world revealing itself for one second.",
+          "Create narrative tension, as if something important is about to happen just outside the frame."
+        ];
+        function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+        el("subjectDesc").value = pick(subjects);
+        el("backgroundDetails").value = pick(bgs);
+        el("storyDirection").value = pick(stories);
+        el("weirdness").value = String(Math.floor(Math.random() * 6));
+        el("intensity").value = String(1 + Math.floor(Math.random() * 5));
+        updatePrompt();
+      });
+    }
+
+    var resetBtn = el("resetBtn");
+    if (resetBtn) {
+      resetBtn.addEventListener("click", function () {
+        location.reload();
+      });
+    }
+  }
+
+  function boot() {
+    attachEvents();
+    updatePrompt();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", boot);
+  } else {
+    boot();
+  }
+})();
+</script>
+</body>
+</html>
