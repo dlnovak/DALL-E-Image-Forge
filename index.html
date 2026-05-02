@@ -1,1623 +1,1025 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>ChatGPT Image Forge v4</title>
-
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXUS CTRL-7</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
 <style>
-  :root {
-    --bg: #080a12;
-    --panel: #111629;
-    --panel2: #151c33;
-    --text: #eef6ff;
-    --muted: #97a6d6;
-    --line: #253054;
-    --accent: #00d5ff;
-    --accent2: #ff4fd8;
-    --pill: #18213f;
-    --pillActive: #073f5f;
-    --input: #0d1326;
-    --shadow: 0 18px 50px rgba(0,0,0,.35);
+/* ── RESET & ROOT ─────────────────────────────────────── */
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+:root{
+  --gap: clamp(4px, 1vh, 10px);
+  --pad: clamp(8px, 1.5vw, 16px);
+  --r: clamp(2px, 0.4vw, 5px);
+  --knob: clamp(44px, 8vw, 68px);
+  --sw-w: clamp(24px, 4.5vw, 36px);
+  --sw-h: clamp(44px, 7vh, 60px);
+  --sw-toggle-h: clamp(16px, 2.5vh, 22px);
+  --transport-h: clamp(38px, 6vh, 56px);
+  --vu-h: clamp(70px, 12vh, 115px);
+  --scope-h: clamp(60px, 10vh, 105px);
+  --eq-h: clamp(90px, 13vh, 135px);
+  --f-xs: clamp(6px, 1.2vw, 10px);
+  --f-sm: clamp(7px, 1.4vw, 11px);
+  --f-md: clamp(9px, 1.8vw, 14px);
+  --f-lg: clamp(14px, 3vw, 22px);
+}
+
+html, body{
+  width:100%; height:100%;
+  overflow:hidden;
+  background:#000;
+  font-family:'Share Tech Mono', monospace;
+}
+
+body{
+  display:flex; align-items:stretch; justify-content:center;
+}
+
+/* ── PANEL ────────────────────────────────────────────── */
+.panel{
+  width:100%; max-width:600px;
+  height:100dvh;
+  background:linear-gradient(160deg,#1e1e1e 0%,#0d0d0d 40%,#181818 100%);
+  border-left:1px solid #2a2a2a; border-right:1px solid #2a2a2a;
+  padding:var(--pad);
+  position:relative;
+  display:flex; flex-direction:column; gap:var(--gap);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.04);
+}
+
+/* Corner bolts */
+.bolt{
+  position:absolute;
+  width:clamp(8px,1.5vw,13px); height:clamp(8px,1.5vw,13px);
+  background:radial-gradient(circle at 35% 35%,#666,#1a1a1a);
+  border-radius:50%;
+  box-shadow:0 1px 3px rgba(0,0,0,0.8),inset 0 1px 0 rgba(255,255,255,0.08);
+  z-index:10;
+}
+.bolt-tl{top:6px;left:6px;} .bolt-tr{top:6px;right:6px;}
+.bolt-bl{bottom:6px;left:6px;} .bolt-br{bottom:6px;right:6px;}
+
+/* ── GRILLE ───────────────────────────────────────────── */
+.grille{
+  flex-shrink:0;
+  height:clamp(36px, 6vh, 64px);
+  background:repeating-linear-gradient(90deg,#080808 0px,#080808 3px,#161616 3px,#161616 7px);
+  border:1px solid #222; border-radius:var(--r);
+  display:flex; align-items:center; justify-content:center;
+  position:relative; overflow:hidden;
+}
+.grille::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(90deg,rgba(0,0,0,0.6) 0%,transparent 20%,transparent 80%,rgba(0,0,0,0.6) 100%);
+}
+.status-bar{
+  width:clamp(40px,8vw,70px); height:clamp(3px,0.5vh,6px);
+  border-radius:3px; background:#00ffff;
+  box-shadow:0 0 8px #00ffff,0 0 20px #00ffffaa,0 0 40px #00ffff44;
+  animation:statusPulse 3s ease-in-out infinite;
+}
+.grille-light{position:absolute; width:5px; height:5px; border-radius:50%;}
+.gl-l{left:10px;background:#00ffff;box-shadow:0 0 6px #00ffff;animation:statusPulse 2s ease-in-out infinite;}
+.gl-r{right:10px;background:#00ffff;box-shadow:0 0 6px #00ffff;animation:statusPulse 2s ease-in-out infinite 1s;}
+@keyframes statusPulse{0%,100%{opacity:1;}50%{opacity:0.3;}}
+
+/* ── INFO DISPLAY ─────────────────────────────────────── */
+.info-display{
+  flex-shrink:0;
+  height:clamp(30px,5vh,50px);
+  background:#050d0d; border:1px solid #0a2525; border-radius:var(--r);
+  padding:4px 10px;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  position:relative; overflow:hidden;
+}
+.info-display::before{
+  content:'';position:absolute;inset:0;
+  background:repeating-linear-gradient(0deg,transparent 0px,transparent 3px,rgba(0,255,255,0.015) 3px,rgba(0,255,255,0.015) 4px);
+  pointer-events:none;
+}
+.info-name{
+  font-family:'Orbitron',monospace; font-size:var(--f-md); font-weight:700;
+  color:#00ffff; letter-spacing:2px; text-transform:uppercase;
+  text-shadow:0 0 8px #00ffff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.info-sub{font-size:var(--f-xs);color:#006666;letter-spacing:1.5px;margin-top:1px;}
+
+/* ── VU METERS ────────────────────────────────────────── */
+.vu-row{flex-shrink:0; display:flex; gap:var(--gap); height:var(--vu-h);}
+.vu-meter{flex:1; display:block; background:#050a0a; border:1px solid #1a2a2a; border-radius:var(--r);}
+
+/* ── OSCILLOSCOPE ─────────────────────────────────────── */
+.scope-wrap{
+  flex-shrink:0; position:relative;
+  padding:0 clamp(10px,2.5vw,18px);
+  height:var(--scope-h);
+}
+.scope-handle{
+  position:absolute; top:50%; transform:translateY(-50%);
+  width:clamp(8px,1.8vw,14px); height:clamp(36px,6vh,55px);
+  background:linear-gradient(90deg,#222,#444,#333,#222);
+  border-radius:4px; border:1px solid #333;
+}
+.scope-handle.left{left:0;} .scope-handle.right{right:0;}
+.scope-handle-light{
+  position:absolute; bottom:5px; left:50%; transform:translateX(-50%);
+  width:5px; height:5px; border-radius:50%;
+}
+.scope-handle.left .scope-handle-light{background:#ff8c00;box-shadow:0 0 5px #ff8c00;}
+.scope-handle.right .scope-handle-light{background:#ff8c00;box-shadow:0 0 5px #ff8c00;}
+#scope{
+  width:100%; height:100%; display:block;
+  background:#050d0a; border:1px solid #0a2a1a; border-radius:var(--r);
+}
+
+/* ── EQ + KNOBS ───────────────────────────────────────── */
+.eq-section{
+  flex-shrink:0; display:flex; gap:var(--gap);
+  height:var(--eq-h); align-items:stretch;
+}
+.knob-col{display:flex;flex-direction:column;gap:clamp(6px,1.2vh,14px);justify-content:center;}
+.knob-wrap{display:flex;flex-direction:column;align-items:center;gap:2px;}
+.knob{
+  width:var(--knob); height:var(--knob);
+  background:radial-gradient(circle at 35% 30%,#4a4a4a 0%,#2a2a2a 40%,#111 100%);
+  border-radius:50%; border:2px solid #333;
+  position:relative; cursor:ns-resize; user-select:none;
+  box-shadow:0 4px 16px rgba(0,0,0,0.9),0 1px 0 rgba(255,255,255,0.06);
+  transition:box-shadow 0.1s; touch-action:none;
+}
+.knob:active{box-shadow:0 2px 8px rgba(0,0,0,0.9);}
+.knob-ring{
+  position:absolute; inset:-3px; border-radius:50%;
+  border:2px solid transparent;
+  background:linear-gradient(#1a1a1a,#1a1a1a) padding-box,
+    conic-gradient(var(--ring-color,#555) var(--ring-pct,0%), #222 0%) border-box;
+}
+.knob-indicator{
+  position:absolute; width:clamp(2px,0.5vw,4px); height:clamp(10px,2vh,16px);
+  background:var(--dot-color,#fff); border-radius:2px;
+  top:clamp(4px,1vh,8px); left:50%; transform:translateX(-50%);
+  box-shadow:0 0 5px var(--dot-color,#fff);
+}
+.knob-label{font-size:var(--f-xs);color:#555;letter-spacing:1.5px;text-align:center;}
+#eq-canvas{
+  flex:1; height:100%; display:block;
+  background:#050d0a; border:1px solid #0a2a1a; border-radius:var(--r);
+}
+
+/* ── SWITCHES ─────────────────────────────────────────── */
+.switches-section{
+  flex-shrink:0;
+  background:#0a0a0a; border:1px solid #1e1e1e; border-radius:var(--r);
+  padding:clamp(4px,1vh,8px) var(--gap);
+}
+.switches-row{display:flex;gap:clamp(3px,0.8vw,8px);justify-content:center;}
+.sw-wrap{display:flex;flex-direction:column;align-items:center;gap:3px;flex:1;}
+.sw-body{
+  width:var(--sw-w); height:var(--sw-h);
+  background:linear-gradient(180deg,#1a1a1a,#111);
+  border:1px solid #2a2a2a; border-radius:4px;
+  position:relative; cursor:pointer; overflow:hidden;
+}
+.sw-body::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(90deg,rgba(255,255,255,0.02) 0%,transparent 50%);
+}
+.sw-toggle{
+  position:absolute; left:3px; right:3px; height:var(--sw-toggle-h);
+  background:linear-gradient(180deg,#555,#333);
+  border-radius:2px; border:1px solid #444;
+  transition:top 0.12s cubic-bezier(0.4,0,0.2,1); top:3px;
+  box-shadow:0 2px 6px rgba(0,0,0,0.7);
+}
+.sw-body.active .sw-toggle{top:calc(var(--sw-h) - var(--sw-toggle-h) - 3px);}
+.sw-led{
+  width:clamp(5px,1.2vw,8px); height:clamp(5px,1.2vw,8px);
+  border-radius:50%; background:#222; border:1px solid #333; transition:all 0.2s;
+}
+.sw-body.active + .sw-led{
+  background:var(--sw-color,#00ffff);
+  box-shadow:0 0 6px var(--sw-color,#00ffff),0 0 12px var(--sw-color,#00ffff44);
+}
+.sw-label{font-size:var(--f-xs);color:#444;letter-spacing:0.5px;}
+
+/* ── LED BUTTON ROWS ──────────────────────────────────── */
+.led-section{flex:1; display:flex; flex-direction:column; gap:clamp(2px,0.5vh,4px); min-height:0;}
+.led-row{flex:1; display:flex; gap:clamp(2px,0.5vw,4px);}
+.led-btn{
+  flex:1;
+  background:linear-gradient(180deg,#0d0d0d,#090909);
+  border:1px solid #1e1e1e; border-radius:var(--r);
+  cursor:pointer; display:flex; flex-direction:column;
+  align-items:center; justify-content:center;
+  gap:clamp(2px,0.5vh,4px); transition:all 0.1s;
+  padding:2px clamp(2px,0.5vw,4px);
+  font-family:'Share Tech Mono',monospace;
+  min-height:0;
+}
+.led-btn:hover{background:#151515;border-color:#2a2a2a;}
+.led-btn.active{background:#0f1212;border-color:var(--btn-color,#00ffff);}
+.led-pip{
+  width:clamp(16px,4vw,28px); height:clamp(2px,0.4vh,4px);
+  border-radius:2px; background:#1a1a1a; transition:all 0.2s; flex-shrink:0;
+}
+.led-btn.active .led-pip{
+  background:var(--btn-color,#00ffff);
+  box-shadow:0 0 5px var(--btn-color,#00ffff),0 0 10px var(--btn-color,#00ffff44);
+}
+.led-txt{
+  font-size:var(--f-xs); color:#333; letter-spacing:0.3px;
+  text-align:center; line-height:1.1;
+  max-width:100%; overflow:hidden; white-space:nowrap; text-overflow:ellipsis;
+}
+.led-btn.active .led-txt{color:#666;}
+
+/* ── TRANSPORT ────────────────────────────────────────── */
+.transport{flex-shrink:0; display:flex; gap:var(--gap); height:var(--transport-h);}
+.xport-btn{
+  flex:1; height:100%;
+  background:linear-gradient(180deg,#0d0d0d,#080808);
+  border:1px solid #1e1e1e; border-radius:var(--r);
+  cursor:pointer; font-size:var(--f-lg);
+  display:flex; align-items:center; justify-content:center;
+  transition:all 0.15s; font-family:inherit;
+}
+#btn-play{border-color:#00ff8844;color:#00ff88;}
+#btn-play:hover,#btn-play.active{
+  background:rgba(0,255,136,0.08);border-color:#00ff88;
+  box-shadow:0 0 12px rgba(0,255,136,0.25),inset 0 0 8px rgba(0,255,136,0.05);
+}
+#btn-stop{border-color:#ff8c0044;color:#ff8c00;}
+#btn-stop:hover{background:rgba(255,140,0,0.08);border-color:#ff8c00;box-shadow:0 0 12px rgba(255,140,0,0.25);}
+#btn-rec{border-color:#ff004444;color:#ff0044;}
+#btn-rec.active{
+  background:rgba(255,0,68,0.08);border-color:#ff0044;
+  box-shadow:0 0 12px rgba(255,0,68,0.25);
+  animation:recPulse 1.2s ease-in-out infinite;
+}
+.rec-dot{
+  display:block;
+  width:clamp(14px,3vw,22px); height:clamp(14px,3vw,22px);
+  background:#cc0022;
+  border-radius:50%;
+  box-shadow:0 0 6px #ff0033,0 0 14px #ff003366;
+  transition:all 0.2s;
+  flex-shrink:0;
+}
+#btn-rec.active .rec-dot{
+  background:#ff0033;
+  box-shadow:0 0 10px #ff0033,0 0 24px #ff0033aa,0 0 40px #ff003344;
+  animation:recDotPulse 1.2s ease-in-out infinite;
+}
+@keyframes recDotPulse{
+  0%,100%{transform:scale(1);   box-shadow:0 0 10px #ff0033,0 0 24px #ff0033aa;}
+  50%    {transform:scale(0.85);box-shadow:0 0 4px  #ff0033,0 0 8px  #ff003366;}
+}
+@keyframes recPulse{0%,100%{box-shadow:0 0 12px rgba(255,0,68,0.4);}50%{box-shadow:0 0 4px rgba(255,0,68,0.1);}}
+
+/* ── RESPONSIVE TWEAKS ────────────────────────────────── */
+/* iPhone SE / small phones */
+@media (max-height: 680px){
+  :root{
+    --vu-h: clamp(60px, 10vh, 80px);
+    --scope-h: clamp(50px, 8vh, 70px);
+    --eq-h: clamp(80px, 11vh, 100px);
+    --sw-h: clamp(38px, 6vh, 50px);
   }
-
-  body.theme-studio {
-    --bg: #f4f6fa;
-    --panel: #ffffff;
-    --panel2: #f7f9fc;
-    --text: #121826;
-    --muted: #546078;
-    --line: #dbe3ef;
-    --accent: #2563eb;
-    --accent2: #7c3aed;
-    --pill: #eef3fb;
-    --pillActive: #d6e5ff;
-    --input: #ffffff;
-    --shadow: 0 18px 40px rgba(30,41,59,.12);
+}
+/* iPad and larger */
+@media (min-width: 600px){
+  :root{
+    --knob: clamp(52px, 6vw, 72px);
+    --f-xs: clamp(8px, 1vw, 11px);
+    --f-sm: clamp(9px, 1.1vw, 13px);
+    --f-md: clamp(11px, 1.4vw, 16px);
   }
-
-  body.theme-archive {
-    --bg: #14100d;
-    --panel: #1f1914;
-    --panel2: #261f19;
-    --text: #f8efe3;
-    --muted: #ccbaa5;
-    --line: #3a2f26;
-    --accent: #d6a354;
-    --accent2: #9e7651;
-    --pill: #2b221b;
-    --pillActive: #5d4223;
-    --input: #17120e;
-  }
-
-  body.theme-novak {
-    --bg: #090909;
-    --panel: #151515;
-    --panel2: #1f1f1f;
-    --text: #f5f5f5;
-    --muted: #bbbbbb;
-    --line: #303030;
-    --accent: #ffffff;
-    --accent2: #777777;
-    --pill: #232323;
-    --pillActive: #3a3a3a;
-    --input: #101010;
-  }
-
-  * {
-    box-sizing: border-box;
-  }
-
-  body {
-    margin: 0;
-    min-height: 100vh;
-    background:
-      radial-gradient(circle at top left, color-mix(in srgb, var(--accent) 18%, transparent), transparent 32rem),
-      radial-gradient(circle at top right, color-mix(in srgb, var(--accent2) 16%, transparent), transparent 34rem),
-      var(--bg);
-    color: var(--text);
-    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  }
-
-  .app {
-    max-width: 1580px;
-    margin: 0 auto;
-    padding: 22px;
-  }
-
-  .topbar {
-    display: grid;
-    grid-template-columns: 1fr 260px;
-    gap: 16px;
-    margin-bottom: 18px;
-    align-items: stretch;
-  }
-
-  .brand,
-  .themeBox,
-  .card {
-    background: var(--panel);
-    border: 1px solid var(--line);
-    border-radius: 18px;
-    box-shadow: var(--shadow);
-  }
-
-  .brand {
-    padding: 18px 20px;
-  }
-
-  h1 {
-    margin: 0 0 7px;
-    font-size: 1.45rem;
-  }
-
-  h2 {
-    font-size: 1rem;
-    margin: 0 0 8px;
-  }
-
-  .brand p,
-  .note,
-  .small,
-  .status {
-    color: var(--muted);
-    line-height: 1.45;
-  }
-
-  .brand p {
-    margin: 0;
-  }
-
-  .themeBox {
-    padding: 14px;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: 7px;
-  }
-
-  .layout {
-    display: grid;
-    grid-template-columns: 1fr 1fr 0.95fr;
-    gap: 18px;
-  }
-
-  .col {
-    display: flex;
-    flex-direction: column;
-    gap: 18px;
-    min-width: 0;
-  }
-
-  .card {
-    padding: 16px;
-  }
-
-  .note {
-    font-size: .9rem;
-    margin: 0 0 14px;
-  }
-
-  .grid2 {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-  }
-
-  .field {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    min-width: 0;
-  }
-
-  .full {
-    grid-column: 1 / -1;
-  }
-
-  label {
-    color: var(--muted);
-    font-size: .84rem;
-    font-weight: 700;
-    letter-spacing: .02em;
-  }
-
-  select,
-  input[type="text"],
-  textarea {
-    width: 100%;
-    color: var(--text);
-    background: var(--input);
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    padding: 11px 12px;
-    font-size: .95rem;
-    outline: none;
-  }
-
-  textarea {
-    resize: vertical;
-    min-height: 105px;
-    line-height: 1.45;
-  }
-
-  select:focus,
-  input:focus,
-  textarea:focus {
-    border-color: var(--accent);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
-  }
-
-  .pills {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-
-  .pill,
-  button {
-    border: 1px solid var(--line);
-    background: var(--pill);
-    color: var(--text);
-    border-radius: 999px;
-    padding: 9px 12px;
-    font-size: .86rem;
-    cursor: pointer;
-    transition: .15s ease;
-  }
-
-  button {
-    border-radius: 12px;
-    background: var(--panel2);
-  }
-
-  .pill:hover,
-  button:hover,
-  .swatchCard:hover {
-    transform: translateY(-1px);
-    border-color: var(--accent);
-  }
-
-  .pill.active,
-  button.active {
-    background: var(--pillActive);
-    border-color: var(--accent);
-  }
-
-  .primary {
-    background: linear-gradient(135deg, var(--accent), var(--accent2));
-    border: 0;
-    color: white;
-    font-weight: 700;
-  }
-
-  .divider {
-    height: 1px;
-    background: var(--line);
-    margin: 14px 0;
-  }
-
-  .rangeRow {
-    display: grid;
-    grid-template-columns: 1fr 105px;
-    gap: 10px;
-    align-items: center;
-  }
-
-  input[type="range"] {
-    width: 100%;
-    accent-color: var(--accent);
-  }
-
-  .stat {
-    text-align: center;
-    border: 1px solid var(--line);
-    background: var(--panel2);
-    border-radius: 12px;
-    padding: 9px 8px;
-    font-size: .84rem;
-  }
-
-  .checks {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-  }
-
-  .check {
-    display: flex;
-    gap: 9px;
-    align-items: flex-start;
-    border: 1px solid var(--line);
-    background: var(--panel2);
-    border-radius: 12px;
-    padding: 10px;
-    font-size: .9rem;
-  }
-
-  .actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-  }
-
-  #promptOutput {
-    min-height: 560px;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: .9rem;
-    line-height: 1.5;
-    white-space: pre-wrap;
-  }
-
-  .token {
-    display: inline-flex;
-    gap: 6px;
-    border: 1px solid var(--line);
-    background: var(--panel2);
-    border-radius: 999px;
-    padding: 8px 10px;
-    font-size: .82rem;
-    margin: 0 7px 7px 0;
-  }
-
-  .status {
-    font-size: .83rem;
-    margin-top: 10px;
-  }
-
-  .swatchGrid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
-    gap: 10px;
-    margin-top: 10px;
-  }
-
-  .swatchCard {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    padding: 12px;
-    border: 1px solid var(--line);
-    background: var(--panel2);
-    border-radius: 14px;
-    cursor: pointer;
-    transition: .18s ease;
-    text-align: left;
-  }
-
-  .swatchCard.active {
-    border-color: var(--accent);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent);
-  }
-
-  .swatchBars {
-    display: flex;
-    gap: 6px;
-  }
-
-  .swatchBars span {
-    display: block;
-    height: 18px;
-    flex: 1;
-    border-radius: 999px;
-  }
-
-  .swatchLabel {
-    font-size: .84rem;
-    color: var(--text);
-    font-weight: 650;
-  }
-
-  @media (max-width: 1220px) {
-    .layout,
-    .topbar {
-      grid-template-columns: 1fr;
-    }
-  }
-
-  @media (max-width: 720px) {
-    .grid2,
-    .checks {
-      grid-template-columns: 1fr;
-    }
-
-    .app {
-      padding: 14px;
-    }
-
-    #promptOutput {
-      min-height: 420px;
-    }
-  }
+}
 </style>
 </head>
+<body>
+<div class="panel">
+  <div class="bolt bolt-tl"></div><div class="bolt bolt-tr"></div>
+  <div class="bolt bolt-bl"></div><div class="bolt bolt-br"></div>
 
-<body class="theme-cyber">
-<div class="app">
-  <div class="topbar">
-    <div class="brand">
-      <h1>ChatGPT Image Forge v4</h1>
-      <p>Build prompts for cinematic scenes, surreal worlds, abstract art, posters, game visuals, objects, creatures, environments, and visual thunderbeasts.</p>
+  <div class="grille">
+    <div class="grille-light gl-l"></div>
+    <div class="status-bar"></div>
+    <div class="grille-light gl-r"></div>
+  </div>
+
+  <div class="info-display">
+    <div class="info-name" id="info-name">NEXUS CTRL-7</div>
+    <div class="info-sub" id="info-sub">INITIALIZING...</div>
+  </div>
+
+  <div class="vu-row">
+    <canvas class="vu-meter" id="vu0"></canvas>
+    <canvas class="vu-meter" id="vu1"></canvas>
+    <canvas class="vu-meter" id="vu2"></canvas>
+    <canvas class="vu-meter" id="vu3"></canvas>
+  </div>
+
+  <div class="scope-wrap">
+    <div class="scope-handle left"><div class="scope-handle-light"></div></div>
+    <canvas id="scope"></canvas>
+    <div class="scope-handle right"><div class="scope-handle-light"></div></div>
+  </div>
+
+  <div class="eq-section">
+    <div class="knob-col">
+      <div class="knob-wrap">
+        <div class="knob" id="k-vol" data-val="75" style="--dot-color:#fff;--ring-color:#aaa">
+          <div class="knob-ring"></div><div class="knob-indicator"></div>
+        </div>
+        <div class="knob-label">VOL</div>
+      </div>
+      <div class="knob-wrap">
+        <div class="knob" id="k-bass" data-val="50" style="--dot-color:#ff8c00;--ring-color:#ff8c00">
+          <div class="knob-ring"></div>
+          <div class="knob-indicator" style="background:#ff8c00;box-shadow:0 0 5px #ff8c00;"></div>
+        </div>
+        <div class="knob-label">BASS</div>
+      </div>
     </div>
 
-    <div class="themeBox">
-      <label for="themeSelect">Theme</label>
-      <select id="themeSelect">
-        <option value="theme-cyber">Cyber Neon</option>
-        <option value="theme-studio">Studio Light</option>
-        <option value="theme-archive">Archive / Museum</option>
-        <option value="theme-novak">Novak Black Glass</option>
-      </select>
+    <canvas id="eq-canvas" height="120"></canvas>
+
+    <div class="knob-col">
+      <div class="knob-wrap">
+        <div class="knob" id="k-treble" data-val="50" style="--dot-color:#00ff88;--ring-color:#00ff88">
+          <div class="knob-ring"></div>
+          <div class="knob-indicator" style="background:#00ff88;box-shadow:0 0 5px #00ff88;"></div>
+        </div>
+        <div class="knob-label">TREBLE</div>
+      </div>
+      <div class="knob-wrap">
+        <div class="knob" id="k-space" data-val="30" style="--dot-color:#cc00ff;--ring-color:#cc00ff">
+          <div class="knob-ring"></div>
+          <div class="knob-indicator" style="background:#cc00ff;box-shadow:0 0 5px #cc00ff;"></div>
+        </div>
+        <div class="knob-label">SPACE</div>
+      </div>
     </div>
   </div>
 
-  <div class="layout">
-    <div class="col">
-      <section class="card">
-        <h2>1) Core Image Setup</h2>
-        <p class="note">Choose the bones of the image.</p>
+  <div class="switches-section">
+    <div class="switches-row" id="sw-row"></div>
+  </div>
 
-        <div class="grid2">
-          <div class="field">
-            <label for="imageType">Main image type</label>
-            <select id="imageType">
-              <option value="" selected>— Select —</option>
-              <option>Cinematic Scene</option>
-              <option>Surreal Portrait</option>
-              <option>Abstract Artwork</option>
-              <option>Futuristic Poster</option>
-              <option>Album Cover Style</option>
-              <option>Fashion Editorial</option>
-              <option>Fantasy Environment</option>
-              <option>Sci-Fi Environment</option>
-              <option>Horror Atmosphere</option>
-              <option>Dream Image</option>
-              <option>Product / Object Study</option>
-              <option>Mythic Symbolic Image</option>
-              <option>Glitch Art</option>
-              <option>Retro Game Image</option>
-              <option>Architectural Scene</option>
-              <option>Nature / Landscape</option>
-              <option>Strange Creature</option>
-              <option>Spiritual / Visionary Art</option>
-              <option>Noir Street Scene</option>
-              <option>Minimalist Image</option>
-              <option>Maximalist Visual Chaos</option>
-            </select>
-          </div>
+  <div class="led-section" id="led-section"></div>
 
-          <div class="field">
-            <label for="realityLevel">Reality level</label>
-            <select id="realityLevel">
-              <option value="" selected>— Select —</option>
-              <option>Photorealistic</option>
-              <option>Hyperrealistic</option>
-              <option>Cinematic Realism</option>
-              <option>Slightly Surreal</option>
-              <option>Strongly Surreal</option>
-              <option>Dream Logic</option>
-              <option>Abstract</option>
-              <option>Painterly</option>
-              <option>Graphic Poster</option>
-              <option>16-Bit / Retro Game</option>
-              <option>Anime-Inspired</option>
-              <option>Collage</option>
-              <option>Sculpture-Like</option>
-              <option>Mixed Media</option>
-            </select>
-          </div>
-
-          <div class="field">
-            <label for="subjectMode">Subject mode</label>
-            <select id="subjectMode">
-              <option value="" selected>— Select —</option>
-              <option>Human Subject</option>
-              <option>Animal</option>
-              <option>Creature</option>
-              <option>Object</option>
-              <option>Vehicle</option>
-              <option>Building</option>
-              <option>Landscape</option>
-              <option>Abstract Form</option>
-              <option>Symbol / Icon</option>
-              <option>No Clear Subject</option>
-              <option>Multiple Subjects</option>
-              <option>Mysterious Figure</option>
-              <option>Silhouette Only</option>
-            </select>
-          </div>
-
-          <div class="field">
-            <label for="aspectRatio">Aspect ratio</label>
-            <select id="aspectRatio">
-              <option value="" selected>— Select —</option>
-              <option>1:1 square</option>
-              <option>4:5 vertical</option>
-              <option>9:16 vertical</option>
-              <option>16:9 widescreen</option>
-              <option>3:2 photo</option>
-              <option>2:3 vertical photo</option>
-              <option>21:9 cinematic</option>
-              <option>Poster tall</option>
-              <option>Banner wide</option>
-            </select>
-          </div>
-
-          <div class="field full">
-            <label for="subjectDesc">Subject description</label>
-            <input id="subjectDesc" type="text" placeholder="Describe the subject, object, creature, scene, or abstract form...">
-          </div>
-
-          <div class="field">
-            <label for="setting">Setting / world</label>
-            <select id="setting">
-              <option value="" selected>— Select —</option>
-              <option>Empty Studio</option>
-              <option>City Street</option>
-              <option>Neon Metropolis</option>
-              <option>Desert</option>
-              <option>Forest</option>
-              <option>Ocean / Coast</option>
-              <option>Mountains</option>
-              <option>Abandoned Mall</option>
-              <option>Ancient Temple</option>
-              <option>Futuristic Interior</option>
-              <option>Industrial Factory</option>
-              <option>Dream Bedroom</option>
-              <option>Cosmic Space</option>
-              <option>Underground Tunnel</option>
-              <option>Museum</option>
-              <option>Rainy Alley</option>
-              <option>Floating Island</option>
-              <option>Arctic Wasteland</option>
-              <option>Suburban Night</option>
-              <option>Alien Planet</option>
-              <option>Blank Void</option>
-              <option>Painted Backdrop</option>
-              <option>Abstract Background</option>
-            </select>
-          </div>
-
-          <div class="field">
-            <label for="eraFlavor">Era flavor</label>
-            <select id="eraFlavor">
-              <option value="" selected>— Select —</option>
-              <option>None / Timeless</option>
-              <option>Ancient</option>
-              <option>Medieval</option>
-              <option>Victorian</option>
-              <option>1920s</option>
-              <option>1950s</option>
-              <option>1970s</option>
-              <option>1980s</option>
-              <option>1990s</option>
-              <option>Y2K</option>
-              <option>Near Future</option>
-              <option>Far Future</option>
-              <option>Alternate History</option>
-            </select>
-          </div>
-
-          <div class="field full">
-            <label for="backgroundDetails">Background details</label>
-            <textarea id="backgroundDetails" placeholder="Describe the background, environment, weather, atmosphere, objects, structures, or visual depth..."></textarea>
-          </div>
-        </div>
-      </section>
-
-      <section class="card">
-        <h2>2) Mood + Color</h2>
-        <p class="note">Tap pills to add or remove them. Choose a palette from the dropdown or the visual swatches.</p>
-
-        <div class="field">
-          <label>Mood</label>
-          <div id="moodPills" class="pills">
-            <button type="button" class="pill" data-group="moods" data-value="Peaceful">Peaceful</button>
-            <button type="button" class="pill" data-group="moods" data-value="Eerie">Eerie</button>
-            <button type="button" class="pill" data-group="moods" data-value="Epic">Epic</button>
-            <button type="button" class="pill" data-group="moods" data-value="Lonely">Lonely</button>
-            <button type="button" class="pill" data-group="moods" data-value="Romantic">Romantic</button>
-            <button type="button" class="pill" data-group="moods" data-value="Menacing">Menacing</button>
-            <button type="button" class="pill" data-group="moods" data-value="Sacred">Sacred</button>
-            <button type="button" class="pill" data-group="moods" data-value="Playful">Playful</button>
-            <button type="button" class="pill" data-group="moods" data-value="Melancholic">Melancholic</button>
-            <button type="button" class="pill" data-group="moods" data-value="Luxurious">Luxurious</button>
-            <button type="button" class="pill" data-group="moods" data-value="Haunted">Haunted</button>
-            <button type="button" class="pill" data-group="moods" data-value="Futuristic">Futuristic</button>
-            <button type="button" class="pill" data-group="moods" data-value="Nostalgic">Nostalgic</button>
-            <button type="button" class="pill" data-group="moods" data-value="Alien">Alien</button>
-            <button type="button" class="pill" data-group="moods" data-value="Cozy">Cozy</button>
-            <button type="button" class="pill" data-group="moods" data-value="Psychedelic">Psychedelic</button>
-            <button type="button" class="pill" data-group="moods" data-value="Dangerous">Dangerous</button>
-            <button type="button" class="pill" data-group="moods" data-value="Elegant">Elegant</button>
-            <button type="button" class="pill" data-group="moods" data-value="Strange">Strange</button>
-            <button type="button" class="pill" data-group="moods" data-value="Dreamlike">Dreamlike</button>
-            <button type="button" class="pill" data-group="moods" data-value="Mythic">Mythic</button>
-          </div>
-        </div>
-
-        <div class="divider"></div>
-
-        <div class="grid2">
-          <div class="field full">
-            <label for="palette">Color palette</label>
-            <select id="palette">
-              <option value="" selected>— Select —</option>
-              <option>Electric Purple + Cyan</option>
-              <option>Neon Orange + Teal</option>
-              <option>Deep Blue + Silver</option>
-              <option>Crimson + Black</option>
-              <option>Emerald + Gold</option>
-              <option>Pastel Dream</option>
-              <option>Acid Green + Magenta</option>
-              <option>Desert Tan + Sky Blue</option>
-              <option>Burgundy + Cream</option>
-              <option>Rust + Bone White</option>
-              <option>Ice Blue + Pale Gray</option>
-              <option>Amber + Smoke</option>
-              <option>Candy Colors</option>
-              <option>Muted Vintage</option>
-              <option>Monochrome Red</option>
-              <option>Monochrome Blue</option>
-              <option>Natural Earth Tones</option>
-              <option>High-Saturation Fantasy</option>
-              <option>Washed-Out Film</option>
-              <option>Black and White</option>
-              <option>User Custom</option>
-            </select>
-
-            <div class="swatchGrid" id="paletteSwatches">
-              <button type="button" class="swatchCard" data-palette="Electric Purple + Cyan">
-                <div class="swatchBars">
-                  <span style="background:#8b5cf6"></span>
-                  <span style="background:#22d3ee"></span>
-                </div>
-                <div class="swatchLabel">Electric Purple + Cyan</div>
-              </button>
-
-              <button type="button" class="swatchCard" data-palette="Neon Orange + Teal">
-                <div class="swatchBars">
-                  <span style="background:#ff7a18"></span>
-                  <span style="background:#14b8a6"></span>
-                </div>
-                <div class="swatchLabel">Neon Orange + Teal</div>
-              </button>
-
-              <button type="button" class="swatchCard" data-palette="Deep Blue + Silver">
-                <div class="swatchBars">
-                  <span style="background:#1d4ed8"></span>
-                  <span style="background:#cbd5e1"></span>
-                </div>
-                <div class="swatchLabel">Deep Blue + Silver</div>
-              </button>
-
-              <button type="button" class="swatchCard" data-palette="Crimson + Black">
-                <div class="swatchBars">
-                  <span style="background:#b91c1c"></span>
-                  <span style="background:#111111"></span>
-                </div>
-                <div class="swatchLabel">Crimson + Black</div>
-              </button>
-
-              <button type="button" class="swatchCard" data-palette="Emerald + Gold">
-                <div class="swatchBars">
-                  <span style="background:#10b981"></span>
-                  <span style="background:#d4af37"></span>
-                </div>
-                <div class="swatchLabel">Emerald + Gold</div>
-              </button>
-
-              <button type="button" class="swatchCard" data-palette="Pastel Dream">
-                <div class="swatchBars">
-                  <span style="background:#f9a8d4"></span>
-                  <span style="background:#c4b5fd"></span>
-                  <span style="background:#93c5fd"></span>
-                </div>
-                <div class="swatchLabel">Pastel Dream</div>
-              </button>
-
-              <button type="button" class="swatchCard" data-palette="Acid Green + Magenta">
-                <div class="swatchBars">
-                  <span style="background:#84cc16"></span>
-                  <span style="background:#d946ef"></span>
-                </div>
-                <div class="swatchLabel">Acid Green + Magenta</div>
-              </button>
-
-              <button type="button" class="swatchCard" data-palette="Desert Tan + Sky Blue">
-                <div class="swatchBars">
-                  <span style="background:#d6a15d"></span>
-                  <span style="background:#7dd3fc"></span>
-                </div>
-                <div class="swatchLabel">Desert Tan + Sky Blue</div>
-              </button>
-
-              <button type="button" class="swatchCard" data-palette="Burgundy + Cream">
-                <div class="swatchBars">
-                  <span style="background:#7f1d1d"></span>
-                  <span style="background:#fff7ed"></span>
-                </div>
-                <div class="swatchLabel">Burgundy + Cream</div>
-              </button>
-
-              <button type="button" class="swatchCard" data-palette="Rust + Bone White">
-                <div class="swatchBars">
-                  <span style="background:#a34820"></span>
-                  <span style="background:#f5f0e6"></span>
-                </div>
-                <div class="swatchLabel">Rust + Bone White</div>
-              </button>
-
-              <button type="button" class="swatchCard" data-palette="Ice Blue + Pale Gray">
-                <div class="swatchBars">
-                  <span style="background:#bae6fd"></span>
-                  <span style="background:#d1d5db"></span>
-                </div>
-                <div class="swatchLabel">Ice Blue + Pale Gray</div>
-              </button>
-
-              <button type="button" class="swatchCard" data-palette="Amber + Smoke">
-                <div class="swatchBars">
-                  <span style="background:#f59e0b"></span>
-                  <span style="background:#475569"></span>
-                </div>
-                <div class="swatchLabel">Amber + Smoke</div>
-              </button>
-
-              <button type="button" class="swatchCard" data-palette="Candy Colors">
-                <div class="swatchBars">
-                  <span style="background:#fb7185"></span>
-                  <span style="background:#facc15"></span>
-                  <span style="background:#38bdf8"></span>
-                </div>
-                <div class="swatchLabel">Candy Colors</div>
-              </button>
-
-              <button type="button" class="swatchCard" data-palette="Muted Vintage">
-                <div class="swatchBars">
-                  <span style="background:#8a7a5c"></span>
-                  <span style="background:#b08a67"></span>
-                  <span style="background:#6b7280"></span>
-                </div>
-                <div class="swatchLabel">Muted Vintage</div>
-              </button>
-
-              <button type="button" class="swatchCard" data-palette="Black and White">
-                <div class="swatchBars">
-                  <span style="background:#000000"></span>
-                  <span style="background:#ffffff; border:1px solid #ccc;"></span>
-                </div>
-                <div class="swatchLabel">Black and White</div>
-              </button>
-            </div>
-          </div>
-
-          <div class="field">
-            <label for="imagePurpose">Image purpose</label>
-            <select id="imagePurpose">
-              <option value="" selected>— Select —</option>
-              <option>Instagram Post</option>
-              <option>Poster</option>
-              <option>Album Cover</option>
-              <option>Concept Art</option>
-              <option>Character Reveal</option>
-              <option>Environmental Study</option>
-              <option>Fashion Campaign</option>
-              <option>Product Shot</option>
-              <option>Story Moment</option>
-              <option>Wallpaper</option>
-              <option>Website Hero Image</option>
-              <option>Game Screenshot</option>
-              <option>Book Cover</option>
-            </select>
-          </div>
-
-          <div class="field">
-            <label for="customColors">Custom colors</label>
-            <input id="customColors" type="text" placeholder="Example: bruised violet, dirty gold, pale hospital green">
-          </div>
-        </div>
-      </section>
-
-      <section class="card">
-        <h2>3) Style + Finish</h2>
-        <p class="note">How the image feels rendered.</p>
-
-        <div class="grid2">
-          <div class="field">
-            <label for="lighting">Lighting</label>
-            <select id="lighting">
-              <option value="" selected>— Select —</option>
-              <option>Soft Natural Light</option>
-              <option>Golden Hour</option>
-              <option>Blue Hour</option>
-              <option>Harsh Flash</option>
-              <option>Neon Glow</option>
-              <option>Candlelit</option>
-              <option>Moonlit</option>
-              <option>Volumetric Light</option>
-              <option>Dramatic Rim Light</option>
-              <option>High Contrast</option>
-              <option>Low-Key Shadows</option>
-              <option>Studio Softbox</option>
-              <option>Backlit Silhouette</option>
-              <option>Glowing Object Light</option>
-              <option>Overcast Diffusion</option>
-              <option>Lightning Storm</option>
-              <option>Underwater Light</option>
-              <option>Firelight</option>
-              <option>Fluorescent Interior</option>
-              <option>Dreamy Bloom</option>
-            </select>
-          </div>
-
-          <div class="field">
-            <label for="composition">Composition</label>
-            <select id="composition">
-              <option value="" selected>— Select —</option>
-              <option>Centered Subject</option>
-              <option>Rule of Thirds</option>
-              <option>Symmetrical</option>
-              <option>Wide Establishing Shot</option>
-              <option>Close-Up</option>
-              <option>Extreme Close-Up</option>
-              <option>Full Body</option>
-              <option>Low Angle</option>
-              <option>High Angle</option>
-              <option>Over-the-Shoulder</option>
-              <option>Bird’s-Eye View</option>
-              <option>Worm’s-Eye View</option>
-              <option>Poster Composition</option>
-              <option>Editorial Framing</option>
-              <option>Minimal Negative Space</option>
-              <option>Vast Negative Space</option>
-              <option>Layered Depth</option>
-              <option>Chaotic Collage</option>
-              <option>Floating Elements</option>
-              <option>Cinematic Still Frame</option>
-            </select>
-          </div>
-
-          <div class="field">
-            <label for="styleMedium">Style / medium</label>
-            <select id="styleMedium">
-              <option value="" selected>— Select —</option>
-              <option>High-End Photography</option>
-              <option>35mm Film</option>
-              <option>70mm Cinema</option>
-              <option>Large Format Photography</option>
-              <option>Digital Mirrorless Sharpness</option>
-              <option>Oil Painting</option>
-              <option>Watercolor</option>
-              <option>Ink Illustration</option>
-              <option>Airbrush Poster</option>
-              <option>Retro VHS</option>
-              <option>1990s Video Game Render</option>
-              <option>16-Bit Pixel Art</option>
-              <option>Brutalist Graphic Design</option>
-              <option>Magazine Editorial</option>
-              <option>Concept Art</option>
-              <option>Matte Painting</option>
-              <option>Museum Installation</option>
-              <option>Clay / Ceramic Sculpture</option>
-              <option>Chrome Sculpture</option>
-              <option>Paper Collage</option>
-              <option>Album Cover</option>
-              <option>Fashion Campaign</option>
-              <option>Movie Poster</option>
-              <option>Game Cover Art</option>
-            </select>
-          </div>
-
-          <div class="field">
-            <label for="detailLevel">Detail level</label>
-            <select id="detailLevel">
-              <option value="" selected>— Select —</option>
-              <option>Minimal</option>
-              <option>Clean</option>
-              <option>Balanced</option>
-              <option>Richly Detailed</option>
-              <option>Ultra Detailed</option>
-              <option>Maximalist</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="divider"></div>
-
-        <div class="field">
-          <label>Texture / finish</label>
-          <div id="texturePills" class="pills">
-            <button type="button" class="pill" data-group="textures" data-value="Glossy">Glossy</button>
-            <button type="button" class="pill" data-group="textures" data-value="Matte">Matte</button>
-            <button type="button" class="pill" data-group="textures" data-value="Grainy Film">Grainy Film</button>
-            <button type="button" class="pill" data-group="textures" data-value="Clean Digital">Clean Digital</button>
-            <button type="button" class="pill" data-group="textures" data-value="Dusty">Dusty</button>
-            <button type="button" class="pill" data-group="textures" data-value="Wet">Wet</button>
-            <button type="button" class="pill" data-group="textures" data-value="Metallic">Metallic</button>
-            <button type="button" class="pill" data-group="textures" data-value="Glassy">Glassy</button>
-            <button type="button" class="pill" data-group="textures" data-value="Smoky">Smoky</button>
-            <button type="button" class="pill" data-group="textures" data-value="Holographic">Holographic</button>
-            <button type="button" class="pill" data-group="textures" data-value="Cracked">Cracked</button>
-            <button type="button" class="pill" data-group="textures" data-value="Soft Focus">Soft Focus</button>
-            <button type="button" class="pill" data-group="textures" data-value="Razor Sharp">Razor Sharp</button>
-            <button type="button" class="pill" data-group="textures" data-value="Distressed">Distressed</button>
-            <button type="button" class="pill" data-group="textures" data-value="Dream Blur">Dream Blur</button>
-            <button type="button" class="pill" data-group="textures" data-value="Glitch Fragments">Glitch Fragments</button>
-            <button type="button" class="pill" data-group="textures" data-value="Scanlines">Scanlines</button>
-            <button type="button" class="pill" data-group="textures" data-value="Painterly Brushwork">Painterly Brushwork</button>
-            <button type="button" class="pill" data-group="textures" data-value="Velvet">Velvet</button>
-            <button type="button" class="pill" data-group="textures" data-value="Stone">Stone</button>
-            <button type="button" class="pill" data-group="textures" data-value="Plastic">Plastic</button>
-            <button type="button" class="pill" data-group="textures" data-value="Chrome">Chrome</button>
-          </div>
-        </div>
-
-        <div class="divider"></div>
-
-        <div class="field">
-          <label>Visual energy</label>
-          <div id="energyPills" class="pills">
-            <button type="button" class="pill" data-group="energies" data-value="Clean">Clean</button>
-            <button type="button" class="pill" data-group="energies" data-value="Cinematic">Cinematic</button>
-            <button type="button" class="pill" data-group="energies" data-value="Dreamy">Dreamy</button>
-            <button type="button" class="pill" data-group="energies" data-value="Brutal">Brutal</button>
-            <button type="button" class="pill" data-group="energies" data-value="Elegant">Elegant</button>
-            <button type="button" class="pill" data-group="energies" data-value="Chaotic">Chaotic</button>
-            <button type="button" class="pill" data-group="energies" data-value="Sacred">Sacred</button>
-            <button type="button" class="pill" data-group="energies" data-value="Commercial">Commercial</button>
-            <button type="button" class="pill" data-group="energies" data-value="Underground">Underground</button>
-            <button type="button" class="pill" data-group="energies" data-value="Luxurious">Luxurious</button>
-            <button type="button" class="pill" data-group="energies" data-value="Haunted">Haunted</button>
-            <button type="button" class="pill" data-group="energies" data-value="Toyetic">Toyetic</button>
-            <button type="button" class="pill" data-group="energies" data-value="Mythic">Mythic</button>
-            <button type="button" class="pill" data-group="energies" data-value="Alien">Alien</button>
-            <button type="button" class="pill" data-group="energies" data-value="Editorial">Editorial</button>
-          </div>
-        </div>
-      </section>
-    </div>
-
-    <div class="col">
-      <section class="card">
-        <h2>4) Motifs + Special Flavor</h2>
-        <p class="note">The spice rack, the smoke machine, the secret door.</p>
-
-        <div class="field">
-          <label>Visual motifs</label>
-          <div id="motifPills" class="pills">
-            <button type="button" class="pill" data-group="motifs" data-value="Mirrors">Mirrors</button>
-            <button type="button" class="pill" data-group="motifs" data-value="Smoke">Smoke</button>
-            <button type="button" class="pill" data-group="motifs" data-value="Glass">Glass</button>
-            <button type="button" class="pill" data-group="motifs" data-value="Fire">Fire</button>
-            <button type="button" class="pill" data-group="motifs" data-value="Water">Water</button>
-            <button type="button" class="pill" data-group="motifs" data-value="Chrome">Chrome</button>
-            <button type="button" class="pill" data-group="motifs" data-value="Flowers">Flowers</button>
-            <button type="button" class="pill" data-group="motifs" data-value="Wires">Wires</button>
-            <button type="button" class="pill" data-group="motifs" data-value="Ancient Symbols">Ancient Symbols</button>
-            <button type="button" class="pill" data-group="motifs" data-value="Floating Fabric">Floating Fabric</button>
-            <button type="button" class="pill" data-group="motifs" data-value="Neon Geometry">Neon Geometry</button>
-            <button type="button" class="pill" data-group="motifs" data-value="Broken Statues">Broken Statues</button>
-            <button type="button" class="pill" data-group="motifs" data-value="Fog">Fog</button>
-            <button type="button" class="pill" data-group="motifs" data-value="Rain">Rain</button>
-            <button type="button" class="pill" data-group="motifs" data-value="Feathers">Feathers</button>
-            <button type="button" class="pill" data-group="motifs" data-value="Crystals">Crystals</button>
-            <button type="button" class="pill" data-group="motifs" data-value="Masks">Masks</button>
-            <button type="button" class="pill" data-group="motifs" data-value="Shadows">Shadows</button>
-            <button type="button" class="pill" data-group="motifs" data-value="Eyes">Eyes</button>
-            <button type="button" class="pill" data-group="motifs" data-value="Doorways">Doorways</button>
-          </div>
-        </div>
-
-        <div class="divider"></div>
-
-        <div class="field">
-          <label for="storyDirection">Extra creative direction</label>
-          <textarea id="storyDirection" placeholder="Add story context, symbolism, emotional tone, impossible materials, hidden details, or anything wild..."></textarea>
-        </div>
-
-        <div class="field" style="margin-top:12px;">
-          <label for="avoidCustom">Custom avoid / negative notes</label>
-          <textarea id="avoidCustom" placeholder="Example: avoid goofy expressions, avoid cartoon look, avoid clutter, avoid random background people..."></textarea>
-        </div>
-      </section>
-
-      <section class="card">
-        <h2>5) Weirdness + Control</h2>
-        <p class="note">Reality has a volume knob. This is it.</p>
-
-        <div class="field">
-          <label for="weirdness">Weirdness level</label>
-          <div class="rangeRow">
-            <input id="weirdness" type="range" min="0" max="5" step="1" value="0">
-            <div id="weirdnessLabel" class="stat">0 · Normal</div>
-          </div>
-        </div>
-
-        <div class="field" style="margin-top:14px;">
-          <label for="intensity">Creative intensity</label>
-          <div class="rangeRow">
-            <input id="intensity" type="range" min="1" max="5" step="1" value="1">
-            <div id="intensityLabel" class="stat">1 · Restrained</div>
-          </div>
-        </div>
-
-        <div class="divider"></div>
-
-        <div class="field">
-          <label>Prompt mode</label>
-          <div id="modePills" class="pills">
-            <button type="button" class="pill" data-single="mode" data-value="Lean">Lean</button>
-            <button type="button" class="pill" data-single="mode" data-value="Balanced">Balanced</button>
-            <button type="button" class="pill" data-single="mode" data-value="Detailed">Detailed</button>
-          </div>
-        </div>
-      </section>
-
-      <section class="card">
-        <h2>6) Rules + Guardrails</h2>
-        <p class="note">Keep the forge from adding accidental nonsense.</p>
-
-        <div class="checks">
-          <label class="check"><input type="checkbox" class="ruleCheck" value="No text"> No text</label>
-          <label class="check"><input type="checkbox" class="ruleCheck" value="No logos"> No logos</label>
-          <label class="check"><input type="checkbox" class="ruleCheck" value="No watermark"> No watermark</label>
-          <label class="check"><input type="checkbox" class="ruleCheck" value="No extra limbs"> No extra limbs</label>
-          <label class="check"><input type="checkbox" class="ruleCheck" value="No distorted faces"> No distorted faces</label>
-          <label class="check"><input type="checkbox" class="ruleCheck" value="No messy hands"> No messy hands</label>
-          <label class="check"><input type="checkbox" class="ruleCheck" value="No cartoon look"> No cartoon look</label>
-          <label class="check"><input type="checkbox" class="ruleCheck" value="No people"> No people</label>
-          <label class="check"><input type="checkbox" class="ruleCheck" value="No visible signage"> No visible signage</label>
-          <label class="check"><input type="checkbox" class="ruleCheck" value="Keep the main subject fully in frame"> Keep subject fully in frame</label>
-          <label class="check"><input type="checkbox" class="ruleCheck" value="Avoid clutter"> Avoid clutter</label>
-          <label class="check"><input type="checkbox" class="ruleCheck" value="Avoid AI plastic skin"> Avoid AI plastic skin</label>
-        </div>
-      </section>
-
-      <section class="card">
-        <h2>7) Quick Boost Buttons</h2>
-        <p class="note">Press once to add flavor. Press again to remove it.</p>
-
-        <div class="actions">
-          <button type="button" data-boost="cinematic">More Cinematic</button>
-          <button type="button" data-boost="surreal">More Surreal</button>
-          <button type="button" data-boost="abstract">More Abstract</button>
-          <button type="button" data-boost="photo">More Photographic</button>
-          <button type="button" data-boost="fashion">Editorial Energy</button>
-          <button type="button" data-boost="mystery">Add Mystery</button>
-          <button type="button" data-boost="clean">Simplify</button>
-        </div>
-      </section>
-    </div>
-
-    <div class="col">
-      <section class="card">
-        <h2>Generated Prompt</h2>
-        <p class="note">Your prompt will appear here once you start building.</p>
-
-        <div class="actions" style="margin-bottom:12px;">
-          <button class="primary" id="copyPromptBtn" type="button">Copy Prompt</button>
-          <button id="randomizeBtn" type="button">Randomize</button>
-          <button id="resetBtn" type="button">Reset</button>
-        </div>
-
-        <textarea id="promptOutput" spellcheck="false" placeholder="Your prompt will appear here as you make selections..."></textarea>
-
-        <div id="statusLine" class="status">Status: Waiting for your selections.</div>
-
-        <div class="divider"></div>
-
-        <div class="small"><strong>Live summary:</strong></div>
-        <div id="summaryTokens" style="margin-top:10px;">
-          <span class="token"><strong>Type:</strong> —</span>
-          <span class="token"><strong>Reality:</strong> —</span>
-          <span class="token"><strong>Subject:</strong> —</span>
-          <span class="token"><strong>Setting:</strong> —</span>
-          <span class="token"><strong>Palette:</strong> —</span>
-          <span class="token"><strong>Aspect:</strong> —</span>
-        </div>
-      </section>
-    </div>
+  <div class="transport">
+    <button class="xport-btn" id="btn-play">▶</button>
+    <button class="xport-btn" id="btn-stop">■</button>
+    <button class="xport-btn" id="btn-rec"><span class="rec-dot"></span></button>
   </div>
 </div>
 
+<audio id="stream-audio" crossorigin="anonymous" preload="none"></audio>
+
 <script>
-(function () {
-  var state = {
-    moods: [],
-    textures: [],
-    motifs: [],
-    energies: [],
-    combos: [],
-    mode: "",
-    boosts: []
+// ─── STATE ───────────────────────────────────────────────────
+let audioCtx, analyser, gainNode, bassFilter, trebleFilter;
+let mediaSourceCreated = false;
+
+// Knob-driven visual params (read in draw functions)
+const knobState = { vol:0.75, bass:0.5, treble:0.5, space:0.3 };
+let currentAudio = document.getElementById('stream-audio');
+let currentOsc = null, currentNoise = null;
+let isPlaying = false;
+let activeMode = null;
+
+const stationDB = { metal:[], ambient:[], electronic:[], rock:[] };
+
+// ─── AUDIO INIT ──────────────────────────────────────────────
+function initAudio() {
+  if (audioCtx) { if (audioCtx.state==='suspended') audioCtx.resume(); return; }
+  audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  analyser = audioCtx.createAnalyser();
+  analyser.fftSize = 2048;
+
+  gainNode = audioCtx.createGain();
+  gainNode.gain.value = knobState.vol;
+
+  bassFilter = audioCtx.createBiquadFilter();
+  bassFilter.type = 'lowshelf';
+  bassFilter.frequency.value = 250;
+  bassFilter.gain.value = 0;
+
+  trebleFilter = audioCtx.createBiquadFilter();
+  trebleFilter.type = 'highshelf';
+  trebleFilter.frequency.value = 3500;
+  trebleFilter.gain.value = 0;
+
+  // Chain: source → gain → bass → treble → analyser → out
+  gainNode.connect(bassFilter);
+  bassFilter.connect(trebleFilter);
+  trebleFilter.connect(analyser);
+  analyser.connect(audioCtx.destination);
+
+  if (!mediaSourceCreated) {
+    audioCtx.createMediaElementSource(currentAudio).connect(gainNode);
+    mediaSourceCreated = true;
+  }
+}
+
+function stopAll() {
+  currentAudio.pause();
+  currentAudio.src = '';
+  if (currentOsc)   { try { currentOsc.stop(); }   catch(e){} currentOsc   = null; }
+  if (currentNoise) { try { currentNoise.stop(); }  catch(e){} currentNoise = null; }
+  isPlaying = false;
+  document.getElementById('btn-play').classList.remove('active');
+}
+
+function playStream(url, name) {
+  if (currentOsc)   { try { currentOsc.stop(); }   catch(e){} currentOsc   = null; }
+  if (currentNoise) { try { currentNoise.stop(); }  catch(e){} currentNoise = null; }
+
+  // Always fully reset the audio element before loading a new (or same) URL
+  currentAudio.pause();
+  currentAudio.removeAttribute('src');
+  currentAudio.load();   // flush any error state
+
+  initAudio();
+
+  currentAudio.src = url;
+  currentAudio.load();
+  currentAudio.play()
+    .then(() => {
+      isPlaying = true;
+      setInfo(name, '◀▶ STREAMING');
+      document.getElementById('btn-play').classList.add('active');
+    })
+    .catch(err => {
+      console.warn('Stream failed:', url, err);
+      setInfo('STREAM FAILED', 'TRY ANOTHER');
+      isPlaying = false;
+    });
+}
+
+// Catch network/decode errors mid-stream
+currentAudio.addEventListener('error', () => {
+  if (isPlaying) {
+    isPlaying = false;
+    document.getElementById('btn-play').classList.remove('active');
+    setInfo('SIGNAL LOST', 'SELECT A STATION');
+    document.querySelectorAll('.led-btn').forEach(b => b.classList.remove('active'));
+  }
+});
+
+function playTone(freq, waveType='sine') {
+  stopAll(); initAudio();
+  currentOsc = audioCtx.createOscillator();
+  currentOsc.type = waveType;
+  currentOsc.frequency.value = freq;
+  currentOsc.connect(gainNode);
+  currentOsc.start();
+  isPlaying=true;
+  setInfo(`${freq}Hz · ${waveType.toUpperCase()}`, '◀▶ TONE ACTIVE');
+  document.getElementById('btn-play').classList.add('active');
+}
+
+function playGeneratedNoise(type) {
+  stopAll(); initAudio();
+  const rate = audioCtx.sampleRate;
+  const buf = audioCtx.createBuffer(1, rate*3, rate);
+  const d = buf.getChannelData(0);
+  if (type==='white') {
+    for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1;
+  } else if (type==='pink') {
+    let b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0;
+    for(let i=0;i<d.length;i++){
+      const w=Math.random()*2-1;
+      b0=0.99886*b0+w*0.0555179; b1=0.99332*b1+w*0.0750759;
+      b2=0.96900*b2+w*0.1538520; b3=0.86650*b3+w*0.3104856;
+      b4=0.55000*b4+w*0.5329522; b5=-0.7616*b5-w*0.0168980;
+      d[i]=(b0+b1+b2+b3+b4+b5+b6+w*0.5362)*0.11; b6=w*0.115926;
+    }
+  } else {
+    let last=0;
+    for(let i=0;i<d.length;i++){const w=Math.random()*2-1; d[i]=(last+(0.02*w))/1.02; last=d[i]; d[i]*=3.5;}
+  }
+  currentNoise = audioCtx.createBufferSource();
+  currentNoise.buffer = buf; currentNoise.loop = true;
+  currentNoise.connect(gainNode); currentNoise.start();
+  isPlaying=true;
+  setInfo(`${type.toUpperCase()} NOISE`, '◀▶ GENERATIVE');
+  document.getElementById('btn-play').classList.add('active');
+}
+
+function setInfo(name, sub) {
+  document.getElementById('info-name').textContent = name.substring(0,28).toUpperCase();
+  document.getElementById('info-sub').textContent = sub.toUpperCase();
+}
+
+// ─── STATIONS (HTTPS + CORS-friendly — analyser works with these) ──
+// SomaFM is the gold standard: always HTTPS, always CORS, always live
+const FALLBACK = {
+  metal: [
+    {name:'SomaFM Metal',       url_resolved:'https://ice6.somafm.com/metal-128-mp3'},
+    {name:'SomaFM Doomed',      url_resolved:'https://ice6.somafm.com/doomed-128-mp3'},
+    {name:'SomaFM Dark Zone',   url_resolved:'https://ice4.somafm.com/darkzone-128-mp3'},
+    {name:'SomaFM Digitalis',   url_resolved:'https://ice6.somafm.com/digitalis-128-mp3'},
+    {name:'SomaFM BAGeL',       url_resolved:'https://ice4.somafm.com/bagel-128-mp3'},
+    {name:'SomaFM Suburbs',     url_resolved:'https://ice4.somafm.com/suburbsofgoa-128-mp3'},
+  ],
+  ambient: [
+    {name:'SomaFM Drone Zone',  url_resolved:'https://ice6.somafm.com/dronezone-128-mp3'},
+    {name:'SomaFM Deep Space',  url_resolved:'https://ice1.somafm.com/deepspaceone-128-mp3'},
+    {name:'SomaFM Lush',        url_resolved:'https://ice4.somafm.com/lush-128-mp3'},
+    {name:'SomaFM Synphaera',   url_resolved:'https://ice6.somafm.com/synphaera-128-mp3'},
+    {name:'SomaFM Space Sta.',  url_resolved:'https://ice6.somafm.com/spacestation-128-mp3'},
+    {name:'SomaFM Groove Sal.', url_resolved:'https://ice6.somafm.com/groovesalad-128-mp3'},
+  ],
+  electronic: [
+    {name:'SomaFM Cliqhop IDM', url_resolved:'https://ice4.somafm.com/cliqhop-128-mp3'},
+    {name:'SomaFM DefCon',      url_resolved:'https://ice6.somafm.com/defcon-128-mp3'},
+    {name:'SomaFM Illinois St.',url_resolved:'https://ice4.somafm.com/illstreet-128-mp3'},
+    {name:'SomaFM Fluid',       url_resolved:'https://ice2.somafm.com/fluid-128-mp3'},
+    {name:'SomaFM Sonic Univ.', url_resolved:'https://ice6.somafm.com/sonicuniverse-128-mp3'},
+    {name:'SomaFM Suburbs Goa', url_resolved:'https://ice4.somafm.com/suburbsofgoa-128-mp3'},
+  ],
+  rock: [
+    {name:'Radio Paradise Rock',url_resolved:'https://stream.radioparadise.com/rock-192'},
+    {name:'Radio Paradise Main',url_resolved:'https://stream.radioparadise.com/aac-192'},
+    {name:'Radio Paradise Melo',url_resolved:'https://stream.radioparadise.com/mellow-192'},
+    {name:'SomaFM BAGeL Radio', url_resolved:'https://ice4.somafm.com/bagel-128-mp3'},
+    {name:'SomaFM Left Coast',  url_resolved:'https://ice6.somafm.com/leftcoast-128-mp3'},
+    {name:'SomaFM Folk Fwd',    url_resolved:'https://ice4.somafm.com/folkfwd-128-mp3'},
+  ]
+};
+
+// ─── RADIO BROWSER ──────────────────────────────────────────
+const RADIO_MIRRORS = [
+  'https://de1.api.radio-browser.info',
+  'https://de2.api.radio-browser.info',
+  'https://nl1.api.radio-browser.info',
+  'https://at1.api.radio-browser.info',
+];
+
+async function fetchByTag(tag, n=8) {
+  for (const mirror of RADIO_MIRRORS) {
+    try {
+      const url = `${mirror}/json/stations/bytag/${encodeURIComponent(tag)}?limit=${n}&hidebroken=true&order=clickcount&reverse=true`;
+      const r = await fetch(url, {signal: AbortSignal.timeout(4000)});
+      if (!r.ok) continue;
+      const data = await r.json();
+      const filtered = data.filter(s=>s.url_resolved && /^https?:\/\//.test(s.url_resolved));
+      if (filtered.length > 0) return filtered;
+    } catch(e) { continue; }
+  }
+  return [];
+}
+
+async function loadStations() {
+  setInfo('NEXUS CTRL-7','SCANNING FREQUENCIES...');
+  const [metal, ambient, electronic, rock] = await Promise.all([
+    fetchByTag('heavy metal'), fetchByTag('ambient'),
+    fetchByTag('electronic'), fetchByTag('rock')
+  ]);
+
+  // Merge live results with fallbacks (live first, fill remaining from fallback)
+  const merge = (live, key) => {
+    const seen = new Set(live.map(s=>s.url_resolved));
+    const extra = FALLBACK[key].filter(s=>!seen.has(s.url_resolved));
+    return [...live, ...extra].slice(0,10);
   };
 
-  function el(id) {
-    return document.getElementById(id);
-  }
-
-  function getValue(id) {
-    var node = el(id);
-    return node ? String(node.value || "").trim() : "";
-  }
-
-  function lower(text) {
-    return String(text || "").toLowerCase();
-  }
-
-  function hasValue(arr, value) {
-    return arr.indexOf(value) !== -1;
-  }
-
-  function toggleValue(arr, value) {
-    var index = arr.indexOf(value);
-    if (index === -1) arr.push(value);
-    else arr.splice(index, 1);
-  }
-
-  function naturalJoin(arr) {
-    if (!arr || arr.length === 0) return "";
-    if (arr.length === 1) return arr[0];
-    if (arr.length === 2) return arr[0] + " and " + arr[1];
-    return arr.slice(0, -1).join(", ") + ", and " + arr[arr.length - 1];
-  }
-
-  function selectedRules() {
-    var rules = [];
-    var checks = document.querySelectorAll(".ruleCheck");
-    for (var i = 0; i < checks.length; i++) {
-      if (checks[i].checked) rules.push(checks[i].value);
-    }
-    return rules;
-  }
-
-  function weirdnessLabel(value) {
-    var map = {
-      "0": "0 · Normal",
-      "1": "1 · Slightly Weird",
-      "2": "2 · Strange",
-      "3": "3 · Surreal",
-      "4": "4 · Dream Logic",
-      "5": "5 · Fever Dream"
-    };
-    return map[String(value)] || "0 · Normal";
-  }
-
-  function intensityLabel(value) {
-    var map = {
-      "1": "1 · Restrained",
-      "2": "2 · Focused",
-      "3": "3 · Balanced",
-      "4": "4 · Bold",
-      "5": "5 · Unhinged"
-    };
-    return map[String(value)] || "1 · Restrained";
-  }
-
-  function updatePaletteSwatches() {
-    var paletteValue = getValue("palette");
-    var swatches = document.querySelectorAll(".swatchCard");
-
-    for (var i = 0; i < swatches.length; i++) {
-      var matches = swatches[i].getAttribute("data-palette") === paletteValue;
-      swatches[i].classList.toggle("active", matches);
-    }
-  }
-
-  function hasAnySelections() {
-    var fields = [
-      "imageType",
-      "realityLevel",
-      "subjectMode",
-      "aspectRatio",
-      "subjectDesc",
-      "setting",
-      "eraFlavor",
-      "backgroundDetails",
-      "palette",
-      "imagePurpose",
-      "customColors",
-      "lighting",
-      "composition",
-      "styleMedium",
-      "detailLevel",
-      "storyDirection",
-      "avoidCustom"
-    ];
-
-    for (var i = 0; i < fields.length; i++) {
-      if (getValue(fields[i])) return true;
-    }
-
-    if (state.moods.length) return true;
-    if (state.textures.length) return true;
-    if (state.motifs.length) return true;
-    if (state.energies.length) return true;
-    if (state.combos.length) return true;
-    if (state.mode) return true;
-    if (state.boosts.length) return true;
-
-    var checks = document.querySelectorAll(".ruleCheck");
-    for (var j = 0; j < checks.length; j++) {
-      if (checks[j].checked) return true;
-    }
-
-    var weirdness = getValue("weirdness");
-    var intensity = getValue("intensity");
-    if (weirdness && weirdness !== "0") return true;
-    if (intensity && intensity !== "1") return true;
-
-    return false;
-  }
-
-  function buildPrompt() {
-    var imageType = getValue("imageType");
-    var realityLevel = getValue("realityLevel");
-    var subjectMode = getValue("subjectMode");
-    var subjectDesc = getValue("subjectDesc");
-    var setting = getValue("setting");
-    var eraFlavor = getValue("eraFlavor");
-    var backgroundDetails = getValue("backgroundDetails");
-    var palette = getValue("palette");
-    var customColors = getValue("customColors");
-    var imagePurpose = getValue("imagePurpose");
-    var lighting = getValue("lighting");
-    var composition = getValue("composition");
-    var styleMedium = getValue("styleMedium");
-    var detailLevel = getValue("detailLevel");
-    var aspectRatio = getValue("aspectRatio");
-    var storyDirection = getValue("storyDirection");
-    var avoidCustom = getValue("avoidCustom");
-    var weirdness = getValue("weirdness");
-    var intensity = getValue("intensity");
-
-    var parts = [];
-
-    var starter = "Create";
-    if (realityLevel) starter += " a " + lower(realityLevel);
-    if (imageType) starter += " " + lower(imageType);
-    else starter += " image";
-
-    if (subjectMode === "No Clear Subject") {
-      starter += " with no clear single subject";
-    } else if (subjectDesc) {
-      starter += " featuring " + subjectDesc;
-    } else if (subjectMode) {
-      starter += " featuring a compelling " + lower(subjectMode);
-    }
-
-    starter += ".";
-    parts.push(starter);
-
-    var worldLine = "";
-    if (setting) {
-      worldLine = "The image is set in " + lower(setting);
-      if (eraFlavor && eraFlavor !== "None / Timeless") {
-        worldLine += " with a " + lower(eraFlavor) + " flavor";
-      }
-      worldLine += ".";
-      if (backgroundDetails) {
-        worldLine += " Background details: " + backgroundDetails + ".";
-      }
-    } else if (backgroundDetails) {
-      worldLine = "Background details: " + backgroundDetails + ".";
-    } else if (eraFlavor && eraFlavor !== "None / Timeless") {
-      worldLine = "The image should have a " + lower(eraFlavor) + " flavor.";
-    }
-    if (worldLine) parts.push(worldLine);
-
-    var moodBits = [];
-    if (state.moods.length) moodBits.push("Mood: " + lower(naturalJoin(state.moods)));
-    if (state.energies.length) moodBits.push("visual energy: " + lower(naturalJoin(state.energies)));
-    if (palette) moodBits.push("color palette: " + lower(palette));
-    if (customColors) moodBits.push("custom color notes: " + customColors);
-    if (state.combos.length) moodBits.push("accent color combinations: " + naturalJoin(state.combos));
-    if (moodBits.length) parts.push(moodBits.join(". ") + ".");
-
-    var styleBits = [];
-    if (lighting) styleBits.push("Lighting should be " + lower(lighting));
-    if (composition) styleBits.push("composition should use " + lower(composition));
-    if (styleMedium) styleBits.push("style should feel like " + lower(styleMedium));
-    if (detailLevel) styleBits.push("detail level should be " + lower(detailLevel));
-    if (state.textures.length) styleBits.push("surface and finish qualities: " + lower(naturalJoin(state.textures)));
-    if (state.motifs.length) styleBits.push("incorporate motifs such as " + lower(naturalJoin(state.motifs)));
-    if (styleBits.length) parts.push(styleBits.join(". ") + ".");
-
-    var weirdMap = {
-      "0": "Keep the image grounded and realistic.",
-      "1": "Add only subtle unusual details.",
-      "2": "Allow noticeable strangeness while keeping the image coherent.",
-      "3": "Introduce surreal elements in a visually coherent way.",
-      "4": "Push into dream-logic territory with unusual forms and symbolic details.",
-      "5": "Go fully into visual fever dream territory while remaining artistically intentional."
-    };
-
-    var intensityMap = {
-      "1": "Keep the result restrained and focused.",
-      "2": "Keep the result controlled with a clear focal point.",
-      "3": "Balance clarity with imagination.",
-      "4": "Push the creativity boldly without losing the main idea.",
-      "5": "Push the imagination aggressively and make the image feel explosively inventive."
-    };
-
-    if ((weirdness && weirdness !== "0") || (intensity && intensity !== "1")) {
-      var controlLine = "";
-      if (weirdness && weirdness !== "0") {
-        controlLine += "Weirdness level: " + weirdness + "/5. " + weirdMap[String(weirdness)] + " ";
-      }
-      if (intensity && intensity !== "1") {
-        controlLine += "Creative intensity: " + intensity + "/5. " + intensityMap[String(intensity)];
-      }
-      if (controlLine.trim()) parts.push(controlLine.trim());
-    }
-
-    var purposeBits = [];
-    if (imagePurpose) purposeBits.push("The image should work well as a " + lower(imagePurpose));
-    if (aspectRatio) purposeBits.push("compose it for a " + aspectRatio + " image");
-    if (purposeBits.length) {
-      var purposeLine = purposeBits.join(". ");
-      if (!purposeLine.endsWith(".")) purposeLine += ".";
-      parts.push(purposeLine);
-    }
-
-    if (storyDirection) {
-      parts.push("Additional creative direction: " + storyDirection + ".");
-    }
-
-    var ruleList = selectedRules();
-    if (avoidCustom) ruleList.push(avoidCustom);
-    if (ruleList.length) {
-      parts.push("Rules and avoidances: " + ruleList.join("; ") + ".");
-    }
-
-    var qualityLine = "";
-    if (state.mode === "Lean") {
-      qualityLine = "Highly intentional, visually coherent, polished, and clean.";
-    } else if (state.mode === "Detailed") {
-      qualityLine = "Highly intentional, visually coherent, polished, layered, aesthetically refined, visually readable, and rich with art-direction quality detail.";
-    } else if (state.mode === "Balanced") {
-      qualityLine = "Highly intentional, visually coherent, polished, aesthetically strong, and visually readable with a clear focal point.";
-    }
-
-    if (qualityLine) parts.push(qualityLine);
-
-    var boostLines = [];
-    if (hasValue(state.boosts, "cinematic")) boostLines.push("Make the image feel more cinematic, with stronger visual storytelling, richer lighting contrast, and a more memorable frame.");
-    if (hasValue(state.boosts, "surreal")) boostLines.push("Increase the surreal quality with more unexpected forms, impossible details, and dreamlike visual transitions.");
-    if (hasValue(state.boosts, "abstract")) boostLines.push("Push the image further toward abstraction, reducing literal realism and emphasizing shape, atmosphere, rhythm, and visual symbolism.");
-    if (hasValue(state.boosts, "photo")) boostLines.push("Make the image feel more photographic and believable, with realistic lens behavior, material response, and grounded visual coherence.");
-    if (hasValue(state.boosts, "fashion")) boostLines.push("Add high-end editorial energy, premium styling, elegant visual confidence, and fashion-campaign polish.");
-    if (hasValue(state.boosts, "mystery")) boostLines.push("Add subtle mystery and unanswered narrative tension, suggesting a larger story beyond the frame.");
-    if (hasValue(state.boosts, "clean")) boostLines.push("Simplify unnecessary clutter, strengthen the focal point, and make the overall visual language cleaner and more controlled.");
-
-    if (boostLines.length) {
-      parts.push(boostLines.join(" "));
-    }
-
-    return parts.filter(function (p) {
-      return p && p.trim();
-    }).join("\n\n");
-  }
-
-  function updatePrompt() {
-    try {
-      updatePaletteSwatches();
-
-      var weirdVal = getValue("weirdness");
-      var intensityVal = getValue("intensity");
-
-      if (el("weirdnessLabel")) {
-        el("weirdnessLabel").textContent = weirdnessLabel(weirdVal);
-      }
-
-      if (el("intensityLabel")) {
-        el("intensityLabel").textContent = intensityLabel(intensityVal);
-      }
-
-      if (!hasAnySelections()) {
-        if (el("promptOutput")) el("promptOutput").value = "";
-        if (el("statusLine")) el("statusLine").textContent = "Status: Waiting for your selections.";
-
-        if (el("summaryTokens")) {
-          el("summaryTokens").innerHTML =
-            '<span class="token"><strong>Type:</strong> —</span>' +
-            '<span class="token"><strong>Reality:</strong> —</span>' +
-            '<span class="token"><strong>Subject:</strong> —</span>' +
-            '<span class="token"><strong>Setting:</strong> —</span>' +
-            '<span class="token"><strong>Palette:</strong> —</span>' +
-            '<span class="token"><strong>Aspect:</strong> —</span>';
-        }
-
-        return;
-      }
-
-      if (el("promptOutput")) {
-        el("promptOutput").value = buildPrompt();
-      }
-
-      if (el("summaryTokens")) {
-        el("summaryTokens").innerHTML =
-          '<span class="token"><strong>Type:</strong> ' + (getValue("imageType") || "—") + '</span>' +
-          '<span class="token"><strong>Reality:</strong> ' + (getValue("realityLevel") || "—") + '</span>' +
-          '<span class="token"><strong>Subject:</strong> ' + (getValue("subjectMode") || "—") + '</span>' +
-          '<span class="token"><strong>Setting:</strong> ' + (getValue("setting") || "—") + '</span>' +
-          '<span class="token"><strong>Palette:</strong> ' + (getValue("palette") || "—") + '</span>' +
-          '<span class="token"><strong>Aspect:</strong> ' + (getValue("aspectRatio") || "—") + '</span>' +
-          '<span class="token"><strong>Mode:</strong> ' + (state.mode || "—") + '</span>';
-      }
-
-      if (el("statusLine")) {
-        el("statusLine").textContent = "Status: Prompt updated.";
-      }
-    } catch (err) {
-      if (el("statusLine")) {
-        el("statusLine").textContent = "Status: JavaScript error: " + err.message;
-      }
-    }
-  }
-
-  function attachEvents() {
-    var controls = document.querySelectorAll("select,input[type='text'],textarea,input[type='range'],.ruleCheck");
-    for (var i = 0; i < controls.length; i++) {
-      if (controls[i].id !== "promptOutput") {
-        controls[i].addEventListener("input", updatePrompt);
-        controls[i].addEventListener("change", updatePrompt);
-      }
-    }
-
-    var theme = el("themeSelect");
-    if (theme) {
-      theme.addEventListener("change", function () {
-        document.body.className = this.value;
-        updatePrompt();
-      });
-    }
-
-    var pills = document.querySelectorAll(".pill[data-group]");
-    for (var j = 0; j < pills.length; j++) {
-      pills[j].addEventListener("click", function () {
-        var group = this.getAttribute("data-group");
-        var value = this.getAttribute("data-value");
-        toggleValue(state[group], value);
-        this.classList.toggle("active");
-        updatePrompt();
-      });
-    }
-
-    var modes = document.querySelectorAll(".pill[data-single='mode']");
-    for (var k = 0; k < modes.length; k++) {
-      modes[k].addEventListener("click", function () {
-        var value = this.getAttribute("data-value");
-
-        if (state.mode === value) {
-          state.mode = "";
-          this.classList.remove("active");
-        } else {
-          state.mode = value;
-          for (var m = 0; m < modes.length; m++) modes[m].classList.remove("active");
-          this.classList.add("active");
-        }
-
-        updatePrompt();
-      });
-    }
-
-    var boosts = document.querySelectorAll("[data-boost]");
-    for (var b = 0; b < boosts.length; b++) {
-      boosts[b].addEventListener("click", function () {
-        var key = this.getAttribute("data-boost");
-        toggleValue(state.boosts, key);
-        this.classList.toggle("active");
-        updatePrompt();
-      });
-    }
-
-    var swatches = document.querySelectorAll(".swatchCard");
-    for (var s = 0; s < swatches.length; s++) {
-      swatches[s].addEventListener("click", function () {
-        var palette = this.getAttribute("data-palette");
-        if (el("palette")) el("palette").value = palette;
-        updatePaletteSwatches();
-        updatePrompt();
-      });
-    }
-
-    var copyBtn = el("copyPromptBtn");
-    if (copyBtn) {
-      copyBtn.addEventListener("click", function () {
-        var output = el("promptOutput");
-        var prompt = output ? output.value : "";
-
-        if (!prompt.trim()) {
-          if (el("statusLine")) el("statusLine").textContent = "Status: Nothing to copy yet.";
-          return;
-        }
-
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(prompt);
-        } else {
-          output.select();
-          document.execCommand("copy");
-        }
-
-        var old = copyBtn.textContent;
-        copyBtn.textContent = "Copied";
-        setTimeout(function () {
-          copyBtn.textContent = old;
-        }, 1100);
-      });
-    }
-
-    var randomizeBtn = el("randomizeBtn");
-    if (randomizeBtn) {
-      randomizeBtn.addEventListener("click", function () {
-        var subjects = [
-          "a chrome wolf with ember eyes standing in shallow black water",
-          "a cathedral-sized jellyfish drifting over a silent city",
-          "a masked figure holding a miniature thunderstorm in a glass cube",
-          "an impossible staircase made of fog, velvet, and broken mirrors",
-          "a mysterious floating relic surrounded by smoke and flowers",
-          "fractured light, ribbons, and metallic dust with no clear subject",
-          "a giant mechanical angel descending through rain",
-          "a porcelain astronaut kneeling beside a glowing red tree"
-        ];
-
-        var bgs = [
-          "wet reflective ground, smoke, distant lights, and layered depth",
-          "towering structures, drifting fog, and abstract geometry in the air",
-          "cracked stone, glowing symbols, atmospheric haze, and long shadows",
-          "floating debris, impossible perspective, and subtle light shafts",
-          "dark void-like space with luminous edges and suspended particles",
-          "lush overgrowth, shimmering light, and hidden structures in the distance"
-        ];
-
-        var stories = [
-          "Make it feel like the final scene of a dream the viewer half-remembers.",
-          "Give it the emotional logic of a sacred vision and the visual confidence of a fashion campaign.",
-          "It should feel dangerous, beautiful, and slightly impossible.",
-          "Make it feel like a forgotten world revealing itself for one second.",
-          "Create narrative tension, as if something important is about to happen just outside the frame."
-        ];
-
-        function pick(arr) {
-          return arr[Math.floor(Math.random() * arr.length)];
-        }
-
-        function setRandomSelect(id) {
-          var node = el(id);
-          if (!node || !node.options || node.options.length <= 1) return;
-          node.selectedIndex = 1 + Math.floor(Math.random() * (node.options.length - 1));
-        }
-
-        setRandomSelect("imageType");
-        setRandomSelect("realityLevel");
-        setRandomSelect("subjectMode");
-        setRandomSelect("aspectRatio");
-        setRandomSelect("setting");
-        setRandomSelect("eraFlavor");
-        setRandomSelect("palette");
-        setRandomSelect("imagePurpose");
-        setRandomSelect("lighting");
-        setRandomSelect("composition");
-        setRandomSelect("styleMedium");
-        setRandomSelect("detailLevel");
-
-        if (el("subjectDesc")) el("subjectDesc").value = pick(subjects);
-        if (el("backgroundDetails")) el("backgroundDetails").value = pick(bgs);
-        if (el("storyDirection")) el("storyDirection").value = pick(stories);
-        if (el("weirdness")) el("weirdness").value = String(Math.floor(Math.random() * 6));
-        if (el("intensity")) el("intensity").value = String(1 + Math.floor(Math.random() * 5));
-
-        state.moods = ["Strange", "Dreamlike"];
-        state.textures = ["Glassy", "Smoky"];
-        state.motifs = ["Fog", "Mirrors"];
-        state.energies = ["Cinematic"];
-        state.combos = [];
-        state.mode = "Balanced";
-        state.boosts = [];
-
-        document.querySelectorAll(".pill").forEach(function (p) {
-          p.classList.remove("active");
-        });
-
-        document.querySelectorAll(".pill[data-group]").forEach(function (p) {
-          var group = p.getAttribute("data-group");
-          var value = p.getAttribute("data-value");
-          if (state[group] && hasValue(state[group], value)) {
-            p.classList.add("active");
-          }
-        });
-
-        document.querySelectorAll(".pill[data-single='mode']").forEach(function (p) {
-          if (p.getAttribute("data-value") === state.mode) {
-            p.classList.add("active");
-          }
-        });
-
-        updatePrompt();
-      });
-    }
-
-    var resetBtn = el("resetBtn");
-    if (resetBtn) {
-      resetBtn.addEventListener("click", function () {
-        location.reload();
-      });
-    }
-  }
-
-  function boot() {
-    attachEvents();
-    updatePrompt();
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", boot);
+  stationDB.metal      = merge(metal,      'metal');
+  stationDB.ambient    = merge(ambient,    'ambient');
+  stationDB.electronic = merge(electronic, 'electronic');
+  stationDB.rock       = merge(rock,       'rock');
+
+  const liveCount = metal.length + ambient.length + electronic.length + rock.length;
+  setInfo('NEXUS CTRL-7', liveCount > 0 ? 'READY · SELECT SOURCE' : 'FALLBACK MODE · SELECT SOURCE');
+  if (activeMode) updateLEDs(activeMode);
+}
+
+// ─── SWITCHES ────────────────────────────────────────────────
+const SW_DEFS = [
+  { id:'metal',   label:'METAL',  color:'#ff4400', bg:'rgba(255,68,0,0.08)' },
+  { id:'ambient', label:'AMBT',   color:'#00aaff', bg:'rgba(0,170,255,0.08)' },
+  { id:'elec',    label:'ELEC',   color:'#00ff88', bg:'rgba(0,255,136,0.08)' },
+  { id:'rock',    label:'ROCK',   color:'#ff8c00', bg:'rgba(255,140,0,0.08)' },
+  { id:'tones',   label:'TONE',   color:'#cc00ff', bg:'rgba(204,0,255,0.08)' },
+  { id:'noise',   label:'NOIS',   color:'#ffff00', bg:'rgba(255,255,0,0.08)' },
+];
+
+function buildSwitches() {
+  const row = document.getElementById('sw-row');
+  SW_DEFS.forEach(sw => {
+    const wrap = document.createElement('div');
+    wrap.className = 'sw-wrap';
+    wrap.innerHTML = `
+      <div class="sw-body" id="sw-${sw.id}" style="--sw-color:${sw.color}">
+        <div class="sw-toggle"></div>
+      </div>
+      <div class="sw-led" id="swl-${sw.id}"></div>
+      <div class="sw-label">${sw.label}</div>`;
+    const body = wrap.querySelector('.sw-body');
+    const led = wrap.querySelector('.sw-led');
+    body.addEventListener('click', () => {
+      // deactivate all
+      document.querySelectorAll('.sw-body').forEach(s=>s.classList.remove('active'));
+      document.querySelectorAll('.sw-led').forEach(l=>{l.style.background='#222';l.style.boxShadow='';});
+      // activate this
+      body.classList.add('active');
+      led.style.background = sw.color;
+      led.style.boxShadow = `0 0 6px ${sw.color},0 0 12px ${sw.color}44`;
+      activeMode = sw.id;
+      stopAll();
+      setInfo(`── ${sw.label} ──`, 'SELECT PRESET BELOW');
+      updateLEDs(sw.id);
+    });
+    row.appendChild(wrap);
+  });
+}
+
+// ─── LED PRESETS ────────────────────────────────────────────
+const COLORS10 = ['#00ffff','#00aaff','#00ff88','#aaff00','#ffff00','#ff8c00','#ff4400','#ff0088','#cc00ff','#aa00ff'];
+const TONES_LIST = [
+  {n:'174 Hz',f:174,w:'sine'},{n:'285 Hz',f:285,w:'sine'},{n:'396 Hz',f:396,w:'sine'},
+  {n:'432 Hz',f:432,w:'sine'},{n:'528 Hz',f:528,w:'sine'},{n:'639 Hz',f:639,w:'sine'},
+  {n:'741 Hz',f:741,w:'triangle'},{n:'852 Hz',f:852,w:'triangle'},
+  {n:'963 Hz',f:963,w:'sine'},{n:'40 Hz γ',f:40,w:'square'},
+];
+const NOISE_LIST = [
+  {n:'WHITE',fn:()=>playGeneratedNoise('white')},
+  {n:'PINK',fn:()=>playGeneratedNoise('pink')},
+  {n:'BROWN',fn:()=>playGeneratedNoise('brown')},
+];
+
+function updateLEDs(mode) {
+  const sec = document.getElementById('led-section');
+  sec.innerHTML = '';
+  let items = [];
+  if (mode==='tones') {
+    items = TONES_LIST.map(t=>({name:t.n, fn:()=>playTone(t.f,t.w)}));
+  } else if (mode==='noise') {
+    items = NOISE_LIST.map(n=>({name:n.n, fn:n.fn}));
   } else {
-    boot();
+    const key = mode==='elec'?'electronic':mode;
+    const list = stationDB[key]||[];
+    items = list.map(s=>({name:s.name.substring(0,14), fn:()=>playStream(s.url_resolved, s.name)}));
+    if (!items.length) items=[{name:'LOADING...',fn:()=>{}}];
   }
-})();
+
+  // Two rows of 5
+  [items.slice(0,5), items.slice(5,10)].forEach((row,ri)=>{
+    if (!row.length) return;
+    const rowEl = document.createElement('div');
+    rowEl.className = 'led-row';
+    row.forEach((item,i)=>{
+      const ci = ri*5+i;
+      const col = COLORS10[ci%COLORS10.length];
+      const btn = document.createElement('button');
+      btn.className='led-btn';
+      btn.style.setProperty('--btn-color',col);
+      btn.innerHTML=`<div class="led-pip"></div><div class="led-txt">${item.name}</div>`;
+      btn.addEventListener('click',()=>{
+        document.querySelectorAll('.led-btn').forEach(b=>b.classList.remove('active'));
+        btn.classList.add('active');
+        item.fn();
+      });
+      rowEl.appendChild(btn);
+    });
+    sec.appendChild(rowEl);
+  });
+}
+
+// ─── TRANSPORT ──────────────────────────────────────────────
+document.getElementById('btn-play').addEventListener('click', ()=>{
+  if (!activeMode){setInfo('SELECT SOURCE','USE SWITCHES ABOVE');return;}
+  if (isPlaying){
+    if(audioCtx) audioCtx.suspend();
+    isPlaying=false;
+    document.getElementById('btn-play').classList.remove('active');
+    document.getElementById('info-sub').textContent='PAUSED';
+  } else {
+    if(audioCtx) audioCtx.resume();
+    isPlaying=true;
+    document.getElementById('btn-play').classList.add('active');
+    document.getElementById('info-sub').textContent='◀▶ STREAMING';
+  }
+});
+
+document.getElementById('btn-stop').addEventListener('click', ()=>{
+  stopAll();
+  document.querySelectorAll('.led-btn').forEach(b=>b.classList.remove('active'));
+  setInfo('NEXUS CTRL-7','STANDBY');
+});
+
+document.getElementById('btn-rec').addEventListener('click', ()=>{
+  document.getElementById('btn-rec').classList.toggle('active');
+});
+
+// ─── KNOBS ──────────────────────────────────────────────────
+document.querySelectorAll('.knob').forEach(knob=>{
+  let startY, startVal;
+  const getV = ()=>parseInt(knob.dataset.val)||50;
+  const setV = v=>{
+    v = Math.max(0, Math.min(100, v));
+    knob.dataset.val = v;
+    const norm = v / 100;
+    const deg  = -135 + norm * 270;
+    knob.style.transform = `rotate(${deg}deg)`;
+    knob.style.setProperty('--ring-pct', (norm * 100) + '%');
+
+    if (knob.id === 'k-vol') {
+      knobState.vol = norm;
+      if (gainNode) gainNode.gain.value = norm;
+    }
+    if (knob.id === 'k-bass') {
+      knobState.bass = norm;
+      // -18dB to +18dB shelf; centre (0.5) = 0dB
+      if (bassFilter) bassFilter.gain.value = (norm - 0.5) * 36;
+    }
+    if (knob.id === 'k-treble') {
+      knobState.treble = norm;
+      if (trebleFilter) trebleFilter.gain.value = (norm - 0.5) * 36;
+    }
+    if (knob.id === 'k-space') {
+      knobState.space = norm; // 0 = zoomed in tight, 1 = zoomed out wide
+    }
+  };
+  setV(getV());
+
+  const onMove = e=>{ const dy=(startY-e.clientY)*1.2; setV(startVal+dy); };
+  const onUp   = ()=>{ document.removeEventListener('mousemove',onMove); document.removeEventListener('mouseup',onUp); };
+  knob.addEventListener('mousedown', e=>{ startY=e.clientY; startVal=getV(); e.preventDefault();
+    document.addEventListener('mousemove',onMove); document.addEventListener('mouseup',onUp); });
+  knob.addEventListener('touchstart', e=>{startY=e.touches[0].clientY;startVal=getV();e.preventDefault();},{passive:false});
+  knob.addEventListener('touchmove',  e=>{const dy=(startY-e.touches[0].clientY)*1.2;setV(startVal+dy);e.preventDefault();},{passive:false});
+});
+
+// ─── VISUALIZATION ──────────────────────────────────────────
+const VU_COLS = ['#00ffff','#ff8c00','#00ff88','#cc00ff'];
+const VU_LABELS = ['L','R','MID','HI'];
+const EQ_COLS = ['#00ffff','#00ddff','#00ffaa','#88ff00','#ffff00','#ff9900','#ff4400','#ff00aa'];
+const vuSmooth = [0,0,0,0];
+const vuPeak   = [0,0,0,0];
+const vuPeakT  = [0,0,0,0];
+
+function drawVU(canvas, color, level, peak, label) {
+  const W=canvas.width, H=canvas.height;
+  const ctx=canvas.getContext('2d');
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle='#050a0a'; ctx.fillRect(0,0,W,H);
+
+  // Bezel glow
+  ctx.strokeStyle=color; ctx.lineWidth=1;
+  ctx.shadowColor=color; ctx.shadowBlur=5;
+  ctx.strokeRect(1.5,1.5,W-3,H-3);
+  ctx.shadowBlur=0;
+
+  const cx=W/2, cy=H-12, r=Math.min(W,H)*0.68;
+
+  // Background arc
+  ctx.beginPath();
+  ctx.arc(cx,cy,r-8, Math.PI*0.82, Math.PI*0.18, false);
+  ctx.strokeStyle='#1a1a1a'; ctx.lineWidth=7; ctx.stroke();
+
+  // Scale ticks
+  for(let i=0;i<=12;i++){
+    const a = Math.PI*0.82 - (i/12)*Math.PI*1.36;
+    const inner=r-14, outer=r-(i%3===0?4:10);
+    ctx.beginPath();
+    ctx.moveTo(cx+Math.cos(a)*inner, cy-Math.sin(a)*inner);
+    ctx.lineTo(cx+Math.cos(a)*outer, cy-Math.sin(a)*outer);
+    ctx.strokeStyle=i>=10?'#ff4400':'#333'; ctx.lineWidth=0.8; ctx.stroke();
+  }
+
+  // Level arc
+  const endA = Math.PI*0.82 - Math.min(level,1)*Math.PI*1.36;
+  ctx.beginPath();
+  ctx.arc(cx,cy,r-8, Math.PI*0.82, endA, false);
+  ctx.strokeStyle = level>0.85?'#ff4400':level>0.6?'#ff8c00':color;
+  ctx.lineWidth=5; ctx.shadowColor=ctx.strokeStyle; ctx.shadowBlur=8; ctx.stroke();
+  ctx.shadowBlur=0;
+
+  // Peak tick
+  if(peak>0.02){
+    const pa = Math.PI*0.82 - Math.min(peak,1)*Math.PI*1.36;
+    ctx.beginPath();
+    ctx.moveTo(cx+Math.cos(pa)*(r-14), cy-Math.sin(pa)*(r-14));
+    ctx.lineTo(cx+Math.cos(pa)*(r-4), cy-Math.sin(pa)*(r-4));
+    ctx.strokeStyle='#ff4400'; ctx.lineWidth=1.5; ctx.stroke();
+  }
+
+  // Needle
+  const na = Math.PI*0.82 - Math.min(level,1)*Math.PI*1.36;
+  ctx.beginPath();
+  ctx.moveTo(cx,cy);
+  ctx.lineTo(cx+Math.cos(na)*(r-18), cy-Math.sin(na)*(r-18));
+  ctx.strokeStyle='#ff4400'; ctx.lineWidth=1.5;
+  ctx.shadowColor='#ff4400'; ctx.shadowBlur=3; ctx.stroke(); ctx.shadowBlur=0;
+
+  // Hub
+  ctx.beginPath(); ctx.arc(cx,cy,4.5,0,Math.PI*2);
+  ctx.fillStyle='#2a2a2a'; ctx.fill();
+  ctx.strokeStyle='#555'; ctx.lineWidth=1; ctx.stroke();
+
+  // Label
+  ctx.fillStyle=color; ctx.font=`7px 'Share Tech Mono', monospace`;
+  ctx.textAlign='center'; ctx.fillText(label, cx, H-3);
+}
+
+function drawScope(timeData) {
+  const canvas = document.getElementById('scope');
+  const W = canvas.width, H = canvas.height;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = 'rgba(5,13,10,0.25)'; ctx.fillRect(0,0,W,H);
+
+  // Grid
+  ctx.strokeStyle = 'rgba(0,255,136,0.04)'; ctx.lineWidth = 0.5;
+  for(let i=1;i<8;i++){ctx.beginPath();ctx.moveTo(W/8*i,0);ctx.lineTo(W/8*i,H);ctx.stroke();}
+  for(let i=1;i<4;i++){ctx.beginPath();ctx.moveTo(0,H/4*i);ctx.lineTo(W,H/4*i);ctx.stroke();}
+
+  // SPACE knob → how many samples shown (zoom: low=tight zoom, high=wide view)
+  const zoom      = 0.1 + knobState.space * 1.8;  // 0.1..1.9
+  const samples   = Math.max(64, Math.floor(timeData.length * zoom));
+  const sliceW    = W / samples;
+
+  // BASS knob → vertical amplitude scale (0.3..2.5×)
+  const ampScale  = 0.3 + knobState.bass * 2.2;
+
+  // TREBLE knob → waveform glow intensity
+  const glow      = 2 + knobState.treble * 10;
+  const waveColor = `hsl(${160 + knobState.treble * 60}, 100%, 60%)`;
+
+  ctx.beginPath();
+  ctx.strokeStyle = waveColor;
+  ctx.lineWidth   = 1.5;
+  ctx.shadowColor = waveColor;
+  ctx.shadowBlur  = glow;
+
+  for (let i = 0; i < samples && i < timeData.length; i++) {
+    const norm = (timeData[i] / 128.0) - 1;           // -1..+1
+    const y    = H/2 + norm * (H/2) * ampScale;
+    const x    = i * sliceW;
+    i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+}
+
+function drawEQ(freqData) {
+  const canvas = document.getElementById('eq-canvas');
+  const W = canvas.width, H = canvas.height;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#050d0a'; ctx.fillRect(0,0,W,H);
+
+  const bars    = 8;
+  const segH    = 6, segGap = 2;
+  const barW    = Math.floor((W - 10) / bars) - 3;
+  const step    = Math.floor(freqData.length / bars * 0.4);
+  const numSegs = Math.floor((H - 8) / (segH + segGap));
+
+  // Bass boost (knob) amplifies left bars; treble amplifies right bars
+  const bassBoost   = 0.4 + knobState.bass * 2.2;    // 0.4..2.6
+  const trebleBoost = 0.4 + knobState.treble * 2.2;
+
+  for (let b = 0; b < bars; b++) {
+    let sum = 0;
+    for (let j = 0; j < step; j++) sum += freqData[b * step + j];
+    let lvl = sum / (step * 255);
+
+    // Blend bass/treble boost across the 8 bars
+    const t      = b / (bars - 1);                         // 0 = low, 1 = high
+    const boost  = bassBoost * (1 - t) + trebleBoost * t;
+    lvl = Math.min(1, lvl * boost);
+
+    const activeSeg = Math.floor(lvl * numSegs * 1.1);
+    const x = 5 + b * (barW + 3);
+    const col = EQ_COLS[b];
+
+    for (let s = 0; s < numSegs; s++) {
+      const sy = H - 4 - s * (segH + segGap) - segH;
+      if (s < activeSeg) {
+        ctx.fillStyle = col; ctx.shadowColor = col;
+        ctx.shadowBlur = s < activeSeg - 2 ? 3 : 6;
+      } else {
+        ctx.fillStyle = '#111'; ctx.shadowBlur = 0;
+      }
+      ctx.fillRect(x, sy, barW, segH);
+    }
+    ctx.shadowBlur = 0;
+  }
+}
+
+// ─── ANIMATION LOOP ─────────────────────────────────────────
+// Simulated audio state for when CORS blocks the analyser
+const sim = { phase:[0,0,0,0], speed:[0.9,1.3,1.7,2.1], amp:[0.55,0.48,0.62,0.44] };
+
+function isAnalyserActive(freq) {
+  // Returns false if the analyser is getting silence/flatline (stream blocked by CORS)
+  let sum = 0;
+  for (let i = 0; i < 64; i++) sum += freq[i];
+  return sum > 256; // silence = all zeros
+}
+
+function simulateFreq(t) {
+  // Generate fake but musical-looking freq data when analyser is blocked
+  const f = new Uint8Array(1024);
+  for (let b = 0; b < 8; b++) {
+    const base = 40 + b * 28;
+    const beat = 0.5 + 0.5 * Math.sin(t * (1.1 + b * 0.15));
+    const lvl  = Math.max(0, (base * beat * sim.amp[b % 4] * (1 + 0.3 * Math.sin(t * sim.speed[b % 4] + b))));
+    const step = Math.floor(1024 / 8);
+    for (let j = 0; j < step; j++) {
+      const falloff = 1 - j / step;
+      f[b * step + j] = Math.min(255, lvl * falloff * falloff);
+    }
+  }
+  return f;
+}
+
+function simulateTime(t) {
+  const d = new Uint8Array(2048);
+  for (let i = 0; i < 2048; i++) {
+    const x = i / 2048;
+    const wave = Math.sin(x * Math.PI * 8 + t * 4.2) * 0.4
+               + Math.sin(x * Math.PI * 20 + t * 7.1) * 0.2
+               + Math.sin(x * Math.PI * 3  + t * 1.8) * 0.3;
+    d[i] = 128 + wave * 60 * (0.7 + 0.3 * Math.sin(t * 1.3));
+  }
+  return d;
+}
+
+function animate() {
+  requestAnimationFrame(animate);
+  const vuCanvases = [0,1,2,3].map(i => document.getElementById('vu'+i));
+  const t = Date.now() / 1000;
+
+  if (analyser && isPlaying) {
+    const freq = new Uint8Array(analyser.frequencyBinCount);
+    const time = new Uint8Array(analyser.fftSize);
+    analyser.getByteFrequencyData(freq);
+    analyser.getByteTimeDomainData(time);
+
+    const live = isAnalyserActive(freq);
+    const usedFreq = live ? freq : simulateFreq(t);
+    const usedTime = live ? time : simulateTime(t);
+
+    const bands = [[0,3],[4,15],[16,63],[64,200]];
+    bands.forEach(([s,e],ch) => {
+      let sum = 0; for (let i = s; i <= e; i++) sum += usedFreq[i];
+      const raw = (sum / ((e - s + 1) * 255)) * (live ? 1.6 : 1.2);
+      vuSmooth[ch] += (raw - vuSmooth[ch]) * 0.2;
+      if (raw > vuPeak[ch]) { vuPeak[ch] = raw; vuPeakT[ch] = t; }
+      else if (t - vuPeakT[ch] > 1.2) vuPeak[ch] *= 0.97;
+      drawVU(vuCanvases[ch], VU_COLS[ch], vuSmooth[ch], vuPeak[ch], VU_LABELS[ch]);
+    });
+    drawScope(usedTime);
+    drawEQ(usedFreq);
+  } else {
+    // Idle drift
+    [0,1,2,3].forEach(ch => {
+      const idle = Math.max(0, Math.sin(t * 0.4 + ch * 0.8) * 0.04 + 0.045);
+      vuSmooth[ch] += (idle - vuSmooth[ch]) * 0.1;
+      drawVU(vuCanvases[ch], VU_COLS[ch], vuSmooth[ch], 0, VU_LABELS[ch]);
+    });
+    const flat = new Uint8Array(2048).fill(128);
+    drawScope(flat);
+    drawEQ(new Uint8Array(1024).fill(4));
+  }
+}
+
+// ─── INIT ────────────────────────────────────────────────────
+function sizeCanvases() {
+  requestAnimationFrame(()=>{
+    // Scope
+    const scopeWrap = document.querySelector('.scope-wrap');
+    const scope = document.getElementById('scope');
+    const pad = parseFloat(getComputedStyle(scopeWrap).paddingLeft) * 2;
+    scope.width  = scopeWrap.clientWidth  - pad;
+    scope.height = scopeWrap.clientHeight;
+
+    // EQ
+    const eqCanvas = document.getElementById('eq-canvas');
+    eqCanvas.width  = eqCanvas.clientWidth;
+    eqCanvas.height = eqCanvas.clientHeight;
+
+    // VU meters
+    document.querySelectorAll('.vu-meter').forEach(c=>{
+      c.width  = c.clientWidth;
+      c.height = c.clientHeight;
+    });
+  });
+}
+
+window.addEventListener('DOMContentLoaded', ()=>{
+  buildSwitches();
+  sizeCanvases();
+  animate();
+  loadStations();
+});
+
+window.addEventListener('resize', sizeCanvases);
 </script>
 </body>
 </html>
